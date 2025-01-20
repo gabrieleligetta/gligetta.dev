@@ -3,15 +3,15 @@ $(document).ready(function () {
   const langButton = $('#mylanguageBtn');
   const saveButton = $('#myBtn');
   if (userLanguage === 'it') {
-    saveButton.append('<span class="icon-save" style="color: white">💾</span>');
+    saveButton.append('<span class="icon-save" style="color: black">💾</span>');
     langButton.append(
-      '<span class="icon-language" style="color: white">🇬🇧</span>',
+      '<span class="icon-language" style="color: black">🇬🇧</span>',
     );
     langButton.attr('href', '?lang=en');
   } else {
-    saveButton.append('<span class="icon-save" style="color: white">💾</span>');
+    saveButton.append('<span class="icon-save" style="color: black">💾</span>');
     langButton.append(
-      '<span class="icon-language" style="color: white">🇮🇹</span>',
+      '<span class="icon-language" style="color: black">🇮🇹</span>',
     );
     langButton.attr('href', '?lang=it');
   }
