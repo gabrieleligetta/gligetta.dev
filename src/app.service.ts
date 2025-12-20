@@ -110,6 +110,14 @@ export class AppService {
                    const numGlitches = Math.floor(Math.random() * 41) + 10;
                    for(let i=0; i<numGlitches; i++) {
                        const targetObj = targets[Math.floor(Math.random() * targets.length)];
+                       
+                       // SAFE CHECK HOVER
+                       let elementToCheck = null;
+                       if (targetObj.type === 'text') elementToCheck = targetObj.item.parentNode; 
+                       else elementToCheck = targetObj.item; 
+                       
+                       if (elementToCheck && (elementToCheck.matches(':hover') || elementToCheck.closest('a:hover') || elementToCheck.closest('button:hover'))) continue;
+
                        if(targetObj.type === 'text') {
                            const node = targetObj.item;
                            if(!node._original) { node._original = node.nodeValue; node._activeGlitches = new Map(); }
@@ -146,71 +154,81 @@ export class AppService {
               node.nodeValue = charArray.join('');
           };
 
-          // 3. Loop Glitch LENTO (FOTO CASUALE)
-          // 1-2 volte ogni 60 secondi (intervallo tra 30s e 60s)
+          // 3. Loop Glitch LENTO (FOTO)
           const startPhotoGlitchLoop = () => {
-              // Tempo casuale tra 30.000ms (30s) e 60.000ms (60s)
               const photoDelay = Math.floor(Math.random() * 30000) + 30000;
-              
               setTimeout(() => {
                   const photoEl = document.querySelector('.image-container');
                   if(photoEl) {
-                      // Scegliamo il tipo di glitch a caso:
-                      // 0: Shake (Scossa)
-                      // 1: Invert (Colori)
-                      // 2: Entrambi
                       const effectType = Math.floor(Math.random() * 3);
-                      
-                      // Applica classi in base al caso
-                      if (effectType === 0 || effectType === 2) {
-                          photoEl.classList.add('glitch-effect-shake');
-                      }
-                      if (effectType === 1 || effectType === 2) {
-                          photoEl.classList.add('glitch-effect-invert');
-                      }
-                      
-                      // Rimuovi tutto dopo un tempo brevissimo (200-300ms)
-                      setTimeout(() => {
-                          photoEl.classList.remove('glitch-effect-shake', 'glitch-effect-invert');
-                      }, 200 + Math.random() * 100); 
+                      if (effectType === 0 || effectType === 2) photoEl.classList.add('glitch-effect-shake');
+                      if (effectType === 1 || effectType === 2) photoEl.classList.add('glitch-effect-invert');
+                      setTimeout(() => { photoEl.classList.remove('glitch-effect-shake', 'glitch-effect-invert'); }, 200 + Math.random() * 100); 
                   }
-                  
-                  // Riavvia il loop
                   startPhotoGlitchLoop();
-                  
               }, photoDelay);
           };
 
-          // AVVIO
           startGlitchLoop();       
-          startPhotoGlitchLoop();
+          startPhotoGlitchLoop();  
 
-          // --- HOVER MATRIX (Invariato) ---
-          const runMatrixDecode = (element) => { 
-            if (element.classList.contains('is-decoding')) return;
+          // --- FIX MATRIX DECODE (PRESERVA LINK E HTML) ---
+          const runMatrixDecode = (container) => { 
+            if (container.classList.contains('is-decoding')) return;
+            container.classList.add('is-decoding');
+
+            // 1. Trova TUTTI i nodi di testo dentro il contenitore (anche dentro <a> o <b>)
+            const textNodes = [];
+            const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT, null, false);
+            let n;
+            while (n = walker.nextNode()) {
+                if (n.nodeValue.trim().length > 0) {
+                    textNodes.push({
+                        node: n,
+                        original: n.nodeValue, // Salviamo il testo originale di questo nodo
+                        length: n.nodeValue.length
+                    });
+                }
+            }
+
             let iteration = 0;
-            const originalText = element.dataset.value; 
-            if(!originalText) return; 
-            element.classList.add('is-decoding');
-            clearInterval(element.decodeInterval);
-            element.decodeInterval = setInterval(() => {
-              element.innerText = originalText.split("").map((letter, index) => {
-                  if (originalText[index] === ' ') return ' ';
-                  if(index < iteration) return originalText[index];
-                  return chars[Math.floor(Math.random() * chars.length)];
-              }).join("");
-              if(iteration >= originalText.length) { 
-                clearInterval(element.decodeInterval);
-                element.classList.remove('is-decoding');
+            clearInterval(container.decodeInterval);
+
+            container.decodeInterval = setInterval(() => {
+              // Animiamo ogni nodo di testo individualmente
+              const maxLen = Math.max(...textNodes.map(t => t.length));
+              
+              textNodes.forEach(data => {
+                  const currentText = data.original.split("").map((letter, index) => {
+                      if (data.original[index] === ' ') return ' ';
+                      // Logica Matrix: se l'indice è < iteration, mostra la lettera vera, altrimenti random
+                      if (index < iteration) return data.original[index]; 
+                      return chars[Math.floor(Math.random() * chars.length)];
+                  }).join("");
+                  
+                  // Scriviamo SOLO nel nodo di testo, preservando il tag padre (<a>, <b>, ecc)
+                  data.node.nodeValue = currentText;
+              });
+
+              // Fine animazione
+              if(iteration >= maxLen) { 
+                clearInterval(container.decodeInterval);
+                container.classList.remove('is-decoding');
+                // Ripristino finale pulito
+                textNodes.forEach(data => data.node.nodeValue = data.original);
               }
+              
               iteration += 1 / 2; 
             }, 30);
           };
+
           const hackers = document.querySelectorAll(".hacker-text");
           hackers.forEach(hacker => {
-            hacker.dataset.value = hacker.innerText; 
-            hacker.onmouseenter = event => runMatrixDecode(event.target);
+            // Non usiamo più dataset.value globale, ma leggiamo i nodi al volo
+            hacker.onmouseenter = event => runMatrixDecode(event.currentTarget);
           });
+          
+          // Eseguiamo l'animazione all'avvio per i titoli
           const titleRight = document.getElementById('nameTitleRight');
           if(titleRight) runMatrixDecode(titleRight);
           const titleLeft = document.getElementById('nameTitleLeft');

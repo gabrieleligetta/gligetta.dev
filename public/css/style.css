@@ -454,7 +454,7 @@ p, .job-card ul li, .bottom-ul li {
     /* Copre esattamente il bordo della card + 2px extra */
     inset: -2px;
     z-index: 2; /* Sta SOPRA la card (effetto overlay) */
-    pointer-events: none; /* Non blocca i click */
+    pointer-events: none !important; /* Non blocca i click */
 
     border-radius: 13px; /* Leggermente più curvo della card */
     padding: 2px; /* Spessore del bordo luminoso */
