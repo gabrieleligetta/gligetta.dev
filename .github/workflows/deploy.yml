@@ -33,7 +33,7 @@ jobs:
           # Se esiste il file .env.production che hai creato, usalo come .env
           if [ -f .env.production ]; then
             echo "🔒 Ripristino .env da .env.production..."
-            cp .env.production .env
+            sudo cp .env.production .env
           fi
 
           # 4. Installazione dipendenze
