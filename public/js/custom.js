@@ -36,18 +36,20 @@ $(document).ready(function () {
     }
   });
   document.getElementById('myBtn').addEventListener('click', function (event) {
-    event.preventDefault(); 
-    const content = $('#pdf_print');
-    content.addClass('pdf-print');
-    const options = {
-      margin: 0,
-      filename: 'CV_Ligetta.pdf',
-      image: { type: 'jpeg', quality: 1 },
-      jsPDF: { unit: 'mm', format: 'a3', orientation: 'portrait' },
-    };
-
-    html2pdf(content.html(), options);
-    content.removeClass('pdf-print');
+    event.preventDefault();
+    
+    // Ottieni la lingua corrente
+    const currentLang = $('html').attr('lang') || 'it';
+    
+    // Crea un link temporaneo e cliccalo per scaricare il file dal server
+    // Questo attiva la rotta NestJS che usa Puppeteer
+    const link = document.createElement('a');
+    link.href = `/download-pdf?lang=${currentLang}`;
+    link.target = '_blank'; // Opzionale: apre in nuova scheda o scarica diretto
+    link.download = `CV_Ligetta_${currentLang}.pdf`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
   });
 });
 

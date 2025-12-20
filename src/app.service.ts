@@ -9,6 +9,8 @@ export class AppService {
     const body = this.createBody(i18n);
     const head = this.createHead();
     const scripts = this.addScripts();
+    // Nota: L'ID pdf_print qui rimane per backward compatibility,
+    // ma lo script JS ora targetta #father
     return (
       '<html id="pdf_print" lang="' +
       this.currentLanguage +
@@ -24,12 +26,12 @@ export class AppService {
     return (
       '<script src="/jQuery"></script>' +
       '<script src="/bootstrapJS"></script>' +
-      '<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.8.0/html2pdf.bundle.min.js" integrity="sha512-w3u9q/DeneCSwUDjhiMNibTRh/1i/gScBVp2imNVAMCt6cUHIw6xzhzcPFIaL3Q1EbI2l+nu17q2aLJJLo4ZYg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>' +
+      // html2pdf rimosso: ora usiamo Puppeteer lato server
       '<script src="/customJS"></script>' +
       `<script>
         document.addEventListener('DOMContentLoaded', () => {
           
-          // --- TYPEWRITER ---
+          // --- TYPEWRITER (Effetto Digitazione Profilo) ---
           const typeWriterHTML = async (element, htmlContent, speed = 50) => {
              const cursor = document.createElement('span');
              cursor.className = 'cursor-blink';
@@ -65,6 +67,7 @@ export class AppService {
              profileText.innerHTML = '';
              const promptDiv = document.createElement('div');
              promptDiv.className = 'terminal-prompt';
+             // Abbiamo messo pv -qL 20 per realismo
              promptDiv.innerHTML = '<span style="color: #4ade80; font-weight: bold;">root@gligetta</span> <span style="color: #38bdf8; font-weight: bold;">~</span> <span style="color: #9ca3af;">%</span> pv -qL 20 profile.txt';
              profileText.appendChild(promptDiv);
              const contentDiv = document.createElement('div');
@@ -75,7 +78,7 @@ export class AppService {
              }, 100);
           }
           
-          // --- GLITCH GLOBALE ---
+          // --- GLITCH GLOBALE (Background) ---
           const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$*&"; 
           const glitchIcons = ["bi-bug-fill", "bi-exclamation-triangle-fill", "bi-lightning-fill", "bi-terminal-fill", "bi-code-slash", "bi-cpu-fill", "bi-wifi-off", "bi-qr-code", "bi-radioactive", "bi-incognito"];
           const glitchFlags = ["🏴‍☠️", "👾", "💀", "🚫", "⚠️", "🚩", "👁️‍🗨️"];
@@ -88,7 +91,12 @@ export class AppService {
               while(node = walker.nextNode()) {
                   if(node.nodeValue.trim().length > 0) {
                       const parent = node.parentNode;
-                      if(parent.tagName !== 'SCRIPT' && parent.tagName !== 'STYLE' && !parent.closest('.terminal-active') && !parent.classList.contains('icon-language') && !parent.closest('.hacker-text')) {
+                      // FIX IMPORTANTE: Escludiamo .hacker-text per evitare bug sui titoli
+                      if(parent.tagName !== 'SCRIPT' && 
+                         parent.tagName !== 'STYLE' && 
+                         !parent.closest('.terminal-active') && 
+                         !parent.classList.contains('icon-language') && 
+                         !parent.closest('.hacker-text')) {
                            targets.push({ type: 'text', item: node });
                       }
                   }
@@ -171,72 +179,58 @@ export class AppService {
           startGlitchLoop();       
           startPhotoGlitchLoop();  
 
-          // --- FIX MATRIX DECODE (PRESERVA LINK E HTML) ---
+          // --- MATRIX DECODE SU HOVER (Titoli) ---
           const runMatrixDecode = (container) => { 
             if (container.classList.contains('is-decoding')) return;
             container.classList.add('is-decoding');
-
-            // 1. Trova TUTTI i nodi di testo dentro il contenitore (anche dentro <a> o <b>)
+            
+            // TreeWalker per trovare tutti i nodi di testo, anche dentro span/b/a
             const textNodes = [];
             const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT, null, false);
             let n;
             while (n = walker.nextNode()) {
                 if (n.nodeValue.trim().length > 0) {
-                    textNodes.push({
-                        node: n,
-                        original: n.nodeValue, // Salviamo il testo originale di questo nodo
-                        length: n.nodeValue.length
-                    });
+                    textNodes.push({ node: n, original: n.nodeValue, length: n.nodeValue.length });
                 }
             }
-
+            
             let iteration = 0;
             clearInterval(container.decodeInterval);
-
+            
             container.decodeInterval = setInterval(() => {
-              // Animiamo ogni nodo di testo individualmente
               const maxLen = Math.max(...textNodes.map(t => t.length));
-              
               textNodes.forEach(data => {
                   const currentText = data.original.split("").map((letter, index) => {
                       if (data.original[index] === ' ') return ' ';
-                      // Logica Matrix: se l'indice è < iteration, mostra la lettera vera, altrimenti random
                       if (index < iteration) return data.original[index]; 
                       return chars[Math.floor(Math.random() * chars.length)];
                   }).join("");
-                  
-                  // Scriviamo SOLO nel nodo di testo, preservando il tag padre (<a>, <b>, ecc)
                   data.node.nodeValue = currentText;
               });
-
-              // Fine animazione
               if(iteration >= maxLen) { 
                 clearInterval(container.decodeInterval);
                 container.classList.remove('is-decoding');
-                // Ripristino finale pulito
                 textNodes.forEach(data => data.node.nodeValue = data.original);
               }
-              
-              iteration += 1.2;
+              iteration += 1 / 2; 
             }, 30);
           };
-
+          
           const hackers = document.querySelectorAll(".hacker-text");
           hackers.forEach(hacker => {
-            // Non usiamo più dataset.value globale, ma leggiamo i nodi al volo
             hacker.onmouseenter = event => runMatrixDecode(event.currentTarget);
           });
-          
-          // Eseguiamo l'animazione all'avvio per i titoli
           const titleRight = document.getElementById('nameTitleRight');
           if(titleRight) runMatrixDecode(titleRight);
           const titleLeft = document.getElementById('nameTitleLeft');
           if(titleLeft) runMatrixDecode(titleLeft);
+          
         });
       </script>`
     );
   }
 
+  // --- HTML HEADERS E GRID RIMANGONO INVARIATI ---
   createHead(): string {
     return (
       '<head>' +
@@ -268,6 +262,7 @@ export class AppService {
 
   createGrid(i18n: I18nContext): string {
     const htmlContent = this.getHTMLContent(i18n);
+    // Nota: L'ID "father" qui è fondamentale per il funzionamento del PDF
     return (
       '          <div class="container">' +
       '            <div class="row">' +
