@@ -5,6 +5,167 @@ import { I18nContext } from 'nestjs-i18n';
 export class AppService {
   currentLanguage = 'it';
 
+  // --- LAYOUT DI STAMPA "PROFESSIONAL COMPATTO" ---
+  generatePrintLayout(i18n: I18nContext): string {
+    const leftColumn = this.getLeftColumn(i18n);
+    const rightColumn = this.getRightColumn(i18n);
+
+    return `
+      <!DOCTYPE html>
+      <html lang="${this.currentLanguage}">
+      <head>
+        <meta charset="UTF-8">
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+        <style>
+            /* --- 1. SETUP GENERALE --- */
+            @page { margin: 0; size: A4; }
+            * { box-sizing: border-box; }
+            
+            body { 
+                margin: 0; padding: 0; 
+                font-family: 'Inter', sans-serif;
+                background: #fff; 
+                color: #334155;
+                font-size: 9.5pt; 
+                line-height: 1.35;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+                /* Gradiente per colonna infinita */
+                background: linear-gradient(to right, #f8fafc 28%, #ffffff 28%);
+            }
+
+            /* --- 2. GRIGLIA --- */
+            .print-container {
+                display: grid;
+                grid-template-columns: 28% 72%;
+                width: 100%;
+            }
+
+            /* PADDING RIDOTTI */
+            .print-sidebar { padding: 30px 20px; }
+            .print-main { padding: 30px 35px; }
+
+            /* --- 3. PULIZIA --- */
+            .no-print, #nameTitleLeft, #nameTitleRight, .glitch-wrapper, #rightColumnRow, 
+            .icon-save, .icon-language, .terminal-prompt, .cursor-blink, #placeholder, 
+            .image-container::before, .image-container::after { 
+                display: none !important; 
+            }
+            .row, .container, .col-md-4, .col-md-8 { margin: 0 !important; padding: 0 !important; display: block !important; width: auto !important; }
+
+            /* --- 4. HEADER --- */
+            /* RIMOSSO BORDO INFERIORE */
+            .cv-header { margin-bottom: 20px; padding-bottom: 10px; }
+            .cv-name { 
+                font-size: 24pt; font-weight: 800; color: #0f172a; 
+                text-transform: uppercase; margin: 0; line-height: 1;
+            }
+            .cv-role { 
+                font-size: 11pt; color: #0ea5e9; font-weight: 600; 
+                text-transform: uppercase; letter-spacing: 1px; margin-top: 5px;
+            }
+
+            /* --- 5. SIDEBAR (SPAZIOSA & ARIOSA) --- */
+            .image-container {
+                width: 200px !important; height: 200px !important;
+                margin: 0 auto 40px auto !important; /* Più spazio sotto la foto */
+                border-radius: 8px; overflow: hidden; 
+                box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+            }
+            .image-container img { width: 100%; height: 100%; object-fit: cover; }
+
+            /* Titoli Sidebar */
+            .sidebar-block h4, h4 {
+                font-size: 9.5pt; font-weight: 700; color: #64748b;
+                text-transform: uppercase; margin: 0 0 15px 0; /* Più spazio sotto il titolo */
+                border-bottom: 1px solid #cbd5e1; padding-bottom: 5px;
+            }
+            
+            /* Aumentato drasticamente il margine tra i blocchi laterali */
+            .sidebar-block { margin-bottom: 50px; } 
+
+            /* Contatti più spaziati */
+            .sidebar-block p { display: flex; gap: 10px; margin-bottom: 12px; font-size: 9pt; }
+            .sidebar-block i { color: #0ea5e9; }
+            .sidebar-block a { text-decoration: none; color: inherit; }
+
+            /* SKILLS (Pillole più grandi e spaziate) */
+            .sidebar-block ul { padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 8px; }
+            .sidebar-block ul li {
+                background: #fff; border: 1px solid #cbd5e1;
+                color: #334155; padding: 5px 10px; /* Pillole più grandi */
+                border-radius: 4px; font-size: 8.5pt; font-weight: 600;
+                margin: 0 !important;
+            }
+            .sidebar-block ul li::before { display: none; }
+
+            /* Profilo con interlinea generosa */
+            .profile-text { font-size: 9.5pt; text-align: left; line-height: 1.7; }
+
+            /* --- 6. MAIN CONTENT --- */
+            
+            .section-title, .print-section-title {
+                display: block !important;
+                font-size: 10.5pt; font-weight: 700; color: #94a3b8;
+                text-transform: uppercase; letter-spacing: 1px;
+                margin: 20px 0 12px 0; border-bottom: 1px solid #e2e8f0;
+                padding-bottom: 2px;
+                background: none !important;
+                text-shadow: none !important;
+            }
+            .section-title span { background: none !important; color: inherit !important; }
+
+            .job-card { 
+                margin-bottom: 12px; 
+                break-inside: avoid;
+            }
+            h3 { 
+                font-size: 11pt; font-weight: 700; color: #1e293b; margin: 0 0 2px 0; 
+            }
+            .job-meta { 
+                font-size: 9pt; color: #0ea5e9; font-weight: 500; margin-bottom: 5px; display: block; 
+            }
+
+            ul.notomia-ul, ul.greenmarkers { padding-left: 14px; margin: 0; list-style: none; }
+            ul li { margin-bottom: 2px; position: relative; font-size: 9.5pt; }
+            ul li::before {
+                content: "•"; color: #0ea5e9; font-weight: bold; 
+                position: absolute; left: -14px;
+            }
+
+            /* --- 7. PRIVACY --- */
+            .privacy {
+                font-size: 7.5pt !important;
+                color: #94a3b8 !important;
+                margin-top: 20px !important;
+                padding-top: 10px;
+                border-top: 1px solid #f1f5f9;
+                text-align: justify;
+                line-height: 1.2 !important;
+            }
+        </style>
+      </head>
+      <body>
+        <div class="print-container">
+            <aside class="print-sidebar">
+                ${leftColumn}
+            </aside>
+
+            <main class="print-main">
+                <div class="cv-header">
+                    <h1 class="cv-name">Gabriele Ligetta</h1>
+                    <div class="cv-role">Full Stack Developer</div>
+                </div>
+
+                ${rightColumn}
+            </main>
+        </div>
+      </body>
+      </html>
+    `;
+  }
+
   dynamicHTMLCompile(i18n: I18nContext): string {
     const body = this.createBody(i18n);
     const head = this.createHead();
@@ -26,11 +187,14 @@ export class AppService {
     return (
       '<script src="/jQuery"></script>' +
       '<script src="/bootstrapJS"></script>' +
-      // html2pdf rimosso: ora usiamo Puppeteer lato server
       '<script src="/customJS"></script>' +
       `<script>
         document.addEventListener('DOMContentLoaded', () => {
           
+          // 1. RILEVIAMO SE SIAMO IN MODALITÀ PDF
+          const urlParams = new URLSearchParams(window.location.search);
+          const isPdfMode = urlParams.get('pdf') === 'true';
+
           // --- TYPEWRITER (Effetto Digitazione Profilo) ---
           const typeWriterHTML = async (element, htmlContent, speed = 50) => {
              const cursor = document.createElement('span');
@@ -61,130 +225,135 @@ export class AppService {
              for (let child of tempDiv.childNodes) { await typeNode(child, element); }
           };
 
+          // --- LOGICA DI ESECUZIONE ---
           const profileText = document.querySelector('.profile-text');
+          
           if(profileText) {
-             const originalContent = profileText.innerHTML.trim();
-             profileText.innerHTML = '';
-             const promptDiv = document.createElement('div');
-             promptDiv.className = 'terminal-prompt';
-             // Abbiamo messo pv -qL 20 per realismo
-             promptDiv.innerHTML = '<span style="color: #4ade80; font-weight: bold;">root@gligetta</span> <span style="color: #38bdf8; font-weight: bold;">~</span> <span style="color: #9ca3af;">%</span> pv -qL 20 profile.txt';
-             profileText.appendChild(promptDiv);
-             const contentDiv = document.createElement('div');
-             profileText.appendChild(contentDiv);
-             setTimeout(() => {
-                 profileText.classList.add('terminal-active'); 
-                 if(originalContent) typeWriterHTML(contentDiv, originalContent, 40); 
-             }, 100);
+             if (isPdfMode) {
+                 profileText.classList.add('terminal-active');
+             } 
+             else {
+                 const originalContent = profileText.innerHTML.trim();
+                 profileText.innerHTML = ''; 
+                 const promptDiv = document.createElement('div');
+                 promptDiv.className = 'terminal-prompt';
+                 promptDiv.innerHTML = '<span style="color: #4ade80; font-weight: bold;">root@gligetta</span> <span style="color: #38bdf8; font-weight: bold;">~</span> <span style="color: #9ca3af;">%</span> pv -qL 20 profile.txt';
+                 profileText.appendChild(promptDiv);
+                 const contentDiv = document.createElement('div');
+                 profileText.appendChild(contentDiv);
+                 setTimeout(() => {
+                     profileText.classList.add('terminal-active'); 
+                     if(originalContent) typeWriterHTML(contentDiv, originalContent, 40); 
+                 }, 100);
+             }
           }
           
-          // --- GLITCH GLOBALE (Background) ---
-          const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$*&"; 
-          const glitchIcons = ["bi-bug-fill", "bi-exclamation-triangle-fill", "bi-lightning-fill", "bi-terminal-fill", "bi-code-slash", "bi-cpu-fill", "bi-wifi-off", "bi-qr-code", "bi-radioactive", "bi-incognito"];
-          const glitchFlags = ["🏴‍☠️", "👾", "💀", "🚫", "⚠️", "🚩", "👁️‍🗨️"];
+          // --- GLITCH GLOBALE ---
+          if (!isPdfMode) {
+              const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$*&"; 
+              const glitchIcons = ["bi-bug-fill", "bi-exclamation-triangle-fill", "bi-lightning-fill", "bi-terminal-fill", "bi-code-slash", "bi-cpu-fill", "bi-wifi-off", "bi-qr-code", "bi-radioactive", "bi-incognito"];
+              const glitchFlags = ["🏴‍☠️", "👾", "💀", "🚫", "⚠️", "🚩", "👁️‍🗨️"];
 
-          // 1. Trova Target VELOCI
-          const getAllFastTargets = () => {
-              const targets = [];
-              const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
-              let node;
-              while(node = walker.nextNode()) {
-                  if(node.nodeValue.trim().length > 0) {
-                      const parent = node.parentNode;
-                      // FIX IMPORTANTE: Escludiamo .hacker-text per evitare bug sui titoli
-                      if(parent.tagName !== 'SCRIPT' && 
-                         parent.tagName !== 'STYLE' && 
-                         !parent.closest('.terminal-active') && 
-                         !parent.classList.contains('icon-language') && 
-                         !parent.closest('.hacker-text')) {
-                           targets.push({ type: 'text', item: node });
+              // 1. Trova Target VELOCI
+              const getAllFastTargets = () => {
+                  const targets = [];
+                  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+                  let node;
+                  while(node = walker.nextNode()) {
+                      if(node.nodeValue.trim().length > 0) {
+                          const parent = node.parentNode;
+                          if(parent.tagName !== 'SCRIPT' && 
+                             parent.tagName !== 'STYLE' && 
+                             !parent.closest('.terminal-active') && 
+                             !parent.classList.contains('icon-language') && 
+                             !parent.closest('.hacker-text')) {
+                               targets.push({ type: 'text', item: node });
+                          }
                       }
                   }
-              }
-              const icons = document.querySelectorAll('.bi');
-              icons.forEach(icon => { targets.push({ type: 'icon', item: icon }); });
-              const flags = document.querySelectorAll('.icon-language');
-              flags.forEach(flag => { targets.push({ type: 'flag', item: flag }); });
-              return targets;
-          };
+                  const icons = document.querySelectorAll('.bi');
+                  icons.forEach(icon => { targets.push({ type: 'icon', item: icon }); });
+                  const flags = document.querySelectorAll('.icon-language');
+                  flags.forEach(flag => { targets.push({ type: 'flag', item: flag }); });
+                  return targets;
+              };
 
-          // 2. Loop Glitch VELOCE
-          const startGlitchLoop = () => {
-               const loopDelay = Math.floor(Math.random() * 1000) + 500;
-               setTimeout(() => {
-                   const targets = getAllFastTargets();
-                   if(targets.length === 0) { startGlitchLoop(); return; }
-                   const numGlitches = Math.floor(Math.random() * 41) + 10;
-                   for(let i=0; i<numGlitches; i++) {
-                       const targetObj = targets[Math.floor(Math.random() * targets.length)];
-                       
-                       // SAFE CHECK HOVER
-                       let elementToCheck = null;
-                       if (targetObj.type === 'text') elementToCheck = targetObj.item.parentNode; 
-                       else elementToCheck = targetObj.item; 
-                       
-                       if (elementToCheck && (elementToCheck.matches(':hover') || elementToCheck.closest('a:hover') || elementToCheck.closest('button:hover'))) continue;
+              // 2. Loop Glitch VELOCE
+              const startGlitchLoop = () => {
+                   const loopDelay = Math.floor(Math.random() * 1000) + 500;
+                   setTimeout(() => {
+                       const targets = getAllFastTargets();
+                       if(targets.length === 0) { startGlitchLoop(); return; }
+                       const numGlitches = Math.floor(Math.random() * 41) + 10;
+                       for(let i=0; i<numGlitches; i++) {
+                           const targetObj = targets[Math.floor(Math.random() * targets.length)];
+                           
+                           let elementToCheck = null;
+                           if (targetObj.type === 'text') elementToCheck = targetObj.item.parentNode; 
+                           else elementToCheck = targetObj.item; 
+                           
+                           if (elementToCheck && (elementToCheck.matches(':hover') || elementToCheck.closest('a:hover') || elementToCheck.closest('button:hover'))) continue;
 
-                       if(targetObj.type === 'text') {
-                           const node = targetObj.item;
-                           if(!node._original) { node._original = node.nodeValue; node._activeGlitches = new Map(); }
-                           const charIndex = Math.floor(Math.random() * node._original.length);
-                           if(node._original[charIndex] === ' ') continue;
-                           const glitchChar = chars[Math.floor(Math.random() * chars.length)];
-                           node._activeGlitches.set(charIndex, glitchChar);
-                           renderTextNode(node);
-                           setTimeout(() => { node._activeGlitches.delete(charIndex); renderTextNode(node); }, 50 + Math.random() * 150);
+                           if(targetObj.type === 'text') {
+                               const node = targetObj.item;
+                               if(!node._original) { node._original = node.nodeValue; node._activeGlitches = new Map(); }
+                               const charIndex = Math.floor(Math.random() * node._original.length);
+                               if(node._original[charIndex] === ' ') continue;
+                               const glitchChar = chars[Math.floor(Math.random() * chars.length)];
+                               node._activeGlitches.set(charIndex, glitchChar);
+                               renderTextNode(node);
+                               setTimeout(() => { node._activeGlitches.delete(charIndex); renderTextNode(node); }, 50 + Math.random() * 150);
+                           }
+                           else if(targetObj.type === 'icon') {
+                               const iconEl = targetObj.item;
+                               if(!iconEl._originalClass) iconEl._originalClass = iconEl.className;
+                               const randomIcon = glitchIcons[Math.floor(Math.random() * glitchIcons.length)];
+                               iconEl.className = \`bi \${randomIcon} \${iconEl.classList.contains('icon-save') ? 'icon-save' : ''}\`;
+                               iconEl.style.color = (Math.random() > 0.5) ? '#ef4444' : '#22c55e';
+                               setTimeout(() => { iconEl.className = iconEl._originalClass; iconEl.style.color = 'white'; }, 100 + Math.random() * 200);
+                           }
+                           else if(targetObj.type === 'flag') {
+                               const flagEl = targetObj.item;
+                               if(!flagEl._originalContent) flagEl._originalContent = flagEl.innerText;
+                               flagEl.innerText = glitchFlags[Math.floor(Math.random() * glitchFlags.length)];
+                               setTimeout(() => { flagEl.innerText = flagEl._originalContent; }, 150 + Math.random() * 200);
+                           }
                        }
-                       else if(targetObj.type === 'icon') {
-                           const iconEl = targetObj.item;
-                           if(!iconEl._originalClass) iconEl._originalClass = iconEl.className;
-                           const randomIcon = glitchIcons[Math.floor(Math.random() * glitchIcons.length)];
-                           iconEl.className = \`bi \${randomIcon} \${iconEl.classList.contains('icon-save') ? 'icon-save' : ''}\`;
-                           iconEl.style.color = (Math.random() > 0.5) ? '#ef4444' : '#22c55e';
-                           setTimeout(() => { iconEl.className = iconEl._originalClass; iconEl.style.color = 'white'; }, 100 + Math.random() * 200);
-                       }
-                       else if(targetObj.type === 'flag') {
-                           const flagEl = targetObj.item;
-                           if(!flagEl._originalContent) flagEl._originalContent = flagEl.innerText;
-                           flagEl.innerText = glitchFlags[Math.floor(Math.random() * glitchFlags.length)];
-                           setTimeout(() => { flagEl.innerText = flagEl._originalContent; }, 150 + Math.random() * 200);
-                       }
-                   }
-                   startGlitchLoop();
-               }, loopDelay);
-          };
+                       startGlitchLoop();
+                   }, loopDelay);
+              };
 
-          const renderTextNode = (node) => {
-              if(!node._original) return;
-              const charArray = node._original.split('');
-              node._activeGlitches.forEach((char, index) => { if(charArray[index]) charArray[index] = char; });
-              node.nodeValue = charArray.join('');
-          };
+              const renderTextNode = (node) => {
+                  if(!node._original) return;
+                  const charArray = node._original.split('');
+                  node._activeGlitches.forEach((char, index) => { if(charArray[index]) charArray[index] = char; });
+                  node.nodeValue = charArray.join('');
+              };
 
-          // 3. Loop Glitch LENTO (FOTO)
-          const startPhotoGlitchLoop = () => {
-              const photoDelay = Math.floor(Math.random() * 30000) + 30000;
-              setTimeout(() => {
-                  const photoEl = document.querySelector('.image-container');
-                  if(photoEl) {
-                      const effectType = Math.floor(Math.random() * 3);
-                      if (effectType === 0 || effectType === 2) photoEl.classList.add('glitch-effect-shake');
-                      if (effectType === 1 || effectType === 2) photoEl.classList.add('glitch-effect-invert');
-                      setTimeout(() => { photoEl.classList.remove('glitch-effect-shake', 'glitch-effect-invert'); }, 200 + Math.random() * 100); 
-                  }
-                  startPhotoGlitchLoop();
-              }, photoDelay);
-          };
+              // 3. Loop Glitch LENTO (FOTO)
+              const startPhotoGlitchLoop = () => {
+                  const photoDelay = Math.floor(Math.random() * 30000) + 30000;
+                  setTimeout(() => {
+                      const photoEl = document.querySelector('.image-container');
+                      if(photoEl) {
+                          const effectType = Math.floor(Math.random() * 3);
+                          if (effectType === 0 || effectType === 2) photoEl.classList.add('glitch-effect-shake');
+                          if (effectType === 1 || effectType === 2) photoEl.classList.add('glitch-effect-invert');
+                          setTimeout(() => { photoEl.classList.remove('glitch-effect-shake', 'glitch-effect-invert'); }, 200 + Math.random() * 100); 
+                      }
+                      startPhotoGlitchLoop();
+                  }, photoDelay);
+              };
 
-          startGlitchLoop();       
-          startPhotoGlitchLoop();  
+              startGlitchLoop();       
+              startPhotoGlitchLoop();  
+          } 
 
-          // --- MATRIX DECODE SU HOVER (Titoli) ---
+          // --- MATRIX DECODE SU HOVER ---
           const runMatrixDecode = (container) => { 
             if (container.classList.contains('is-decoding')) return;
             container.classList.add('is-decoding');
             
-            // TreeWalker per trovare tutti i nodi di testo, anche dentro span/b/a
             const textNodes = [];
             const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT, null, false);
             let n;
@@ -197,6 +366,7 @@ export class AppService {
             let iteration = 0;
             clearInterval(container.decodeInterval);
             
+            const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$*&";
             container.decodeInterval = setInterval(() => {
               const maxLen = Math.max(...textNodes.map(t => t.length));
               textNodes.forEach(data => {
@@ -225,6 +395,9 @@ export class AppService {
           const titleLeft = document.getElementById('nameTitleLeft');
           if(titleLeft) runMatrixDecode(titleLeft);
           
+          // --- NOTA: HO RIMOSSO IL BLOCCO DEL DOWNLOAD PDF DA QUI ---
+          // Ora è gestito solo da custom.js per evitare doppi download.
+
         });
       </script>`
     );

@@ -1,5 +1,5 @@
 import { Controller, Get, Query, Req, Res } from '@nestjs/common';
-import { Response } from 'express';
+import { Request, Response } from 'express';
 import * as path from 'path';
 import { AppService } from './app.service';
 import { I18n, I18nContext } from 'nestjs-i18n';
@@ -32,7 +32,6 @@ export class AppController {
       }
     }
     this.appService.currentLanguage = currentLanguage;
-    // Read the contents of the index.html file
     const htmlContent = this.appService.dynamicHTMLCompile(i18n);
     res.setHeader('Content-Type', 'text/html');
     res.setHeader('Content-Language', currentLanguage);
@@ -40,67 +39,87 @@ export class AppController {
     res.setHeader(
       'Access-Control-Allow-Methods',
       'GET, POST, OPTIONS, PUT, PATCH, DELETE',
-    ); // If needed
+    );
     res.setHeader(
       'Access-Control-Allow-Headers',
       'X-Requested-With,content-type',
-    ); // If needed
+    );
+    res.send(htmlContent);
+  }
+
+  @Get('print-view')
+  public async getPrintView(
+    @Req() req: Request,
+    @Res() res: Response,
+    @I18n() i18n: I18nContext,
+    @Query() query: { lang: string },
+  ) {
+    const lang = query.lang || 'it';
+    this.appService.currentLanguage = lang;
+
+    // Chiama il NUOVO metodo dedicato
+    const htmlContent = this.appService.generatePrintLayout(i18n);
+
+    res.setHeader('Content-Type', 'text/html');
     res.send(htmlContent);
   }
 
   @Get('download-pdf')
-  public async downloadPDF(@Res() res: Response, @Query() query: { lang: string }) {
-    
-    // 1. Lancia il browser headless
-    const browser = await puppeteer.launch({
-      headless: true,
-      args: ['--no-sandbox', '--disable-setuid-sandbox'], // Necessario per girare su Docker/Linux VM
-    });
-    const page = await browser.newPage();
-
-    // 2. Imposta il viewport su DESKTOP (Cruciale per avere le due colonne affiancate)
-    await page.setViewport({ width: 1920, height: 1080 });
-
-    // 3. Naviga alla tua stessa pagina (assumendo che l'app giri su localhost:3000)
-    // Passiamo la lingua corrente per generare il CV nella lingua giusta
+  public async downloadPDF(
+    @Req() req: Request,
+    @Res() res: Response,
+    @Query() query: { lang: string },
+  ) {
     const lang = query.lang || 'it';
-    const port = process.env.PORT || 3000;
-    const url = `http://localhost:${port}?lang=${lang}`;
-    
-    console.log(`Generating PDF from: ${url}`);
-    
-    // Aspetta che la rete sia "inattiva" (tutto caricato: font, immagini, css)
-    await page.goto(url, { waitUntil: 'networkidle0' });
+    const protocol = req.protocol;
+    const host = req.get('host');
 
-    // 4. (Opzionale) Iniettiamo CSS extra per nascondere i bottoni o forzare stili solo per il PDF
-    await page.addStyleTag({
-      content: `
-        .no-print { display: none !important; }
-        body { background-color: #fff !important; -webkit-print-color-adjust: exact; }
-        /* Forza la sidebar grigia se vuoi mantenerla */
-        .bg-grayish { background-color: #f0f4f8 !important; }
-        /* Rimuovi il cursore lampeggiante nel PDF */
-        .cursor-blink { display: none !important; }
-      `
-    });
+    // --- PUNTA ALLA NUOVA ROTTA DEDICATA ---
+    const url = `${protocol}://${host}/print-view?lang=${lang}`;
 
-    // 5. Genera il PDF
-    const pdfBuffer = await page.pdf({
-      format: 'A4',
-      printBackground: true, // Fondamentale per vedere i colori di sfondo
-      margin: { top: '10mm', bottom: '10mm', left: '0mm', right: '0mm' }
-    });
+    console.log(`Generating PDF from dedicated view: ${url}`);
 
-    await browser.close();
+    let browser;
+    try {
+      browser = await puppeteer.launch({
+        headless: true,
+        args: ['--no-sandbox', '--disable-setuid-sandbox'],
+      });
 
-    // 6. Invia il file al client
-    res.set({
-      'Content-Type': 'application/pdf',
-      'Content-Disposition': `attachment; filename=CV_Ligetta_${lang}.pdf`,
-      'Content-Length': pdfBuffer.length,
-    });
+      const page = await browser.newPage();
 
-    res.end(pdfBuffer);
+      // Imposta viewport A4 (o proporzionale)
+      await page.setViewport({
+        width: 794,
+        height: 1123,
+        deviceScaleFactor: 2,
+      }); // 794x1123 è A4 a 96dpi
+
+      // Carica la pagina statica (sarà velocissimo)
+      await page.goto(url, { waitUntil: 'networkidle0' });
+
+      // Genera PDF
+      const pdfBuffer = await page.pdf({
+        format: 'A4',
+        printBackground: true,
+        scale: 0.8, // <--- OTTIMIZZATO: Né troppo piccolo, né troppo grande
+        margin: { top: '0', bottom: '0', left: '0', right: '0' }, // Margini gestiti dal CSS interno
+      });
+
+      await browser.close();
+
+      res.set({
+        'Content-Type': 'application/pdf',
+        'Content-Disposition': `attachment; filename=CV_Ligetta_${lang}.pdf`,
+        'Content-Length': pdfBuffer.length,
+      });
+
+      res.end(pdfBuffer);
+    } catch (error) {
+      console.error('PDF Generation Failed:', error);
+      if (browser) await browser.close();
+      res.status(500).send('Errore: ' + error.message);
+    }
   }
 
   @Get('image')

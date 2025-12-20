@@ -3,23 +3,34 @@ $(document).ready(function () {
   const langButton = $('#mylanguageBtn');
   const saveButton = $('#myBtn');
 
-  // --- MODIFICA QUI: Usiamo le icone Bootstrap (bi-) invece delle emoji testuali per il Salva ---
-  // Questo permette allo script in app.service.ts di trattarle come icone da glitchare
+  // --- ICONA SALVATAGGIO ---
+  saveButton.append('<i class="bi bi-floppy2-fill icon-save" style="color: white"></i>');
+
+  // --- LINGUA: TESTO "HACKER STYLE" ---
+  const textStyle = `
+      color: white; 
+      cursor: pointer; 
+      font-family: var(--font-mono), monospace; 
+      font-weight: 800; 
+      font-size: 20px; 
+      display: flex; 
+      align-items: center; 
+      justify-content: center; 
+      width: 60px; 
+      height: 60px; 
+      padding: 0;
+      border-radius: 50%;
+  `;
+
   if (userLanguage === 'it') {
-    saveButton.append('<i class="bi bi-floppy2-fill icon-save" style="color: white"></i>');
-    langButton.append(
-      '<span class="icon-language" style="color: white; cursor: pointer;">🇬🇧</span>',
-    );
     langButton.attr('href', '?lang=en');
+    langButton.attr('title', 'Switch to English'); 
+    langButton.append(`<span class="icon-language" style="${textStyle}">EN</span>`);
   } else {
-    saveButton.append('<i class="bi bi-floppy2-fill icon-save" style="color: white"></i>');
-    langButton.append(
-      '<span class="icon-language" style="color: white; cursor: pointer;">🇮🇹</span>',
-    );
     langButton.attr('href', '?lang=it');
+    langButton.attr('title', 'Passa all\'Italiano');
+    langButton.append(`<span class="icon-language" style="${textStyle}">IT</span>`);
   }
-  
-  console.log(userLanguage);
   
   if ($(window).width() < 991) {
     $('.container').removeClass('container').addClass('container-fluid');
@@ -30,27 +41,34 @@ $(document).ready(function () {
     if ($(window).width() < 991) {
       $('.container').removeClass('container').addClass('container-fluid');
     } else {
-      $('.container-fluid')
-        .removeClass('container-fluid')
-        .addClass('container');
+      $('.container-fluid').removeClass('container-fluid').addClass('container');
     }
   });
-  document.getElementById('myBtn').addEventListener('click', function (event) {
-    event.preventDefault();
-    
-    // Ottieni la lingua corrente
-    const currentLang = $('html').attr('lang') || 'it';
-    
-    // Crea un link temporaneo e cliccalo per scaricare il file dal server
-    // Questo attiva la rotta NestJS che usa Puppeteer
-    const link = document.createElement('a');
-    link.href = `/download-pdf?lang=${currentLang}`;
-    link.target = '_blank'; // Opzionale: apre in nuova scheda o scarica diretto
-    link.download = `CV_Ligetta_${currentLang}.pdf`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-  });
+
+  // --- PDF LISTENER (UNICO POSTO DOVE È DEFINITO) ---
+  const pdfBtn = document.getElementById('myBtn');
+  if(pdfBtn) {
+      // Rimuoviamo eventuali listener precedenti (sicurezza extra)
+      const newBtn = pdfBtn.cloneNode(true);
+      pdfBtn.parentNode.replaceChild(newBtn, pdfBtn);
+      
+      newBtn.addEventListener('click', function (event) {
+        event.preventDefault(); 
+        
+        // Crea il link per il download
+        // @ts-ignore
+        const currentLang = $('html').attr('lang') || 'it';
+        const link = document.createElement('a');
+        link.href = `/download-pdf?lang=${currentLang}`;
+        link.target = '_blank';
+        link.download = `CV_Ligetta_${currentLang}.pdf`;
+        document.body.appendChild(link);
+        
+        // Clicca e rimuovi
+        link.click();
+        document.body.removeChild(link);
+      });
+  }
 });
 
 function fadeIn() {
