@@ -84,7 +84,14 @@ export class AppController {
       browser = await puppeteer.launch({
         headless: true,
         executablePath: '/usr/bin/google-chrome-stable',
-        args: ['--no-sandbox', '--disable-setuid-sandbox'],
+        args: [
+          '--no-sandbox',
+          '--disable-setuid-sandbox',
+          '--disable-dev-shm-usage',
+          '--disable-gpu',
+          '--no-first-run',
+          '--no-zygote',
+        ],
       });
 
       const page = await browser.newPage();
