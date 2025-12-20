@@ -1,0 +1,55 @@
+name: Deploy to Google Cloud VM
+
+on:
+  push:
+    branches:
+      - master
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Deploy via SSH
+      uses: appleboy/ssh-action@v1.0.3
+      with:
+        host: ${{ secrets.GCP_HOST }}
+        username: ${{ secrets.GCP_USERNAME }}
+        key: ${{ secrets.GCP_SSH_KEY }}
+        port: 22
+        command_timeout: 30m
+        script: |
+          echo "🚀 Inizio Deploy su Branch Master..."
+          
+          # 1. Vai nella cartella del progetto
+          cd /var/www/gligetta.dev
+
+          # 2. Reset Totale (Allinea la VM al codice di GitHub)
+          # Attenzione: Questo cancella modifiche locali ai file tracciati!
+          sudo git fetch --all
+          sudo git reset --hard origin/master
+
+          # 3. RIPRISTINO SEGRETI (Passaggio Fondamentale)
+          # Se esiste il file .env.production che hai creato, usalo come .env
+          if [ -f .env.production ]; then
+            echo "🔒 Ripristino .env da .env.production..."
+            cp .env.production .env
+          fi
+
+          # 4. Installazione dipendenze
+          echo "📦 Installing Dependencies..."
+          # Usiamo --frozen-lockfile per assicurarci di installare le versioni esatte
+          sudo yarn install --frozen-lockfile
+
+          # 5. Build
+          echo "🔨 Building..."
+          sudo yarn build
+
+          # 6. Fix Permessi (Cruciale per www-data)
+          sudo chown -R www-data:www-data /var/www/gligetta.dev
+
+          # 7. Restart
+          echo "🔄 Restarting PM2..."
+          pm2 restart all
+
+          echo "✅ Deploy Completato!"

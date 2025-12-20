@@ -36,4 +36,7 @@ lerna-debug.log*
 !.vscode/extensions.json
 !/package-lock.json
 
-
+# Security Keys
+keys/
+github_deploy_key
+github_deploy_key.pub
