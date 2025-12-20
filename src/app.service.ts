@@ -1,9 +1,62 @@
 import { Injectable } from '@nestjs/common';
 import { I18nContext } from 'nestjs-i18n';
+import * as puppeteer from 'puppeteer';
+import * as path from 'path';
 
 @Injectable()
 export class AppService {
   currentLanguage = 'it';
+
+  async generateStaticPDFs() {
+    console.log('Starting PDF generation...');
+    const browser = await puppeteer.launch({
+      headless: true,
+      executablePath: '/usr/bin/google-chrome-stable',
+      args: [
+        '--no-sandbox',
+        '--disable-setuid-sandbox',
+        '--disable-dev-shm-usage',
+        '--disable-gpu',
+        '--no-first-run',
+        '--no-zygote',
+      ],
+    });
+
+    try {
+      const page = await browser.newPage();
+      await page.setViewport({
+        width: 794,
+        height: 1123,
+        deviceScaleFactor: 2,
+      });
+
+      const langs = ['it', 'en'];
+      // Usiamo la porta dall'ambiente o fallback a 3000
+      const port = process.env.PORT || 3000;
+      const baseUrl = `http://127.0.0.1:${port}`;
+
+      for (const lang of langs) {
+        const url = `${baseUrl}/print-view?lang=${lang}&pdf=true`;
+        console.log(`Generating PDF for ${lang} from ${url}`);
+
+        await page.goto(url, { waitUntil: 'networkidle0' });
+
+        const fileName = `CV_Ligetta_${lang}.pdf`;
+        const outputPath = path.join(__dirname, '..', 'public', fileName);
+
+        await page.pdf({
+          path: outputPath,
+          format: 'A4',
+          printBackground: true,
+          scale: 0.8,
+          margin: { top: '0', bottom: '0', left: '0', right: '0' },
+        });
+        console.log(`Saved: ${outputPath}`);
+      }
+    } finally {
+      await browser.close();
+    }
+  }
 
   // --- LAYOUT DI STAMPA "PROFESSIONAL COMPATTO" ---
   generatePrintLayout(i18n: I18nContext): string {

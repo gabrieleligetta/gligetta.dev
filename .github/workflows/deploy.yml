@@ -24,13 +24,11 @@ jobs:
           # 1. Vai nella cartella del progetto
           cd /var/www/gligetta.dev
 
-          # 2. Reset Totale (Allinea la VM al codice di GitHub)
-          # Attenzione: Questo cancella modifiche locali ai file tracciati!
+          # 2. Reset Totale
           sudo git fetch --all
           sudo git reset --hard origin/master
 
-          # 3. RIPRISTINO SEGRETI (Passaggio Fondamentale)
-          # Se esiste il file .env.production che hai creato, usalo come .env
+          # 3. Ripristino Segreti
           if [ -f .env.production ]; then
             echo "🔒 Ripristino .env da .env.production..."
             sudo cp .env.production .env
@@ -38,18 +36,33 @@ jobs:
 
           # 4. Installazione dipendenze
           echo "📦 Installing Dependencies..."
-          # Usiamo --frozen-lockfile per assicurarci di installare le versioni esatte
           sudo yarn install --frozen-lockfile
 
           # 5. Build
           echo "🔨 Building..."
           sudo yarn build
 
-          # 6. Fix Permessi (Cruciale per www-data)
+          # 6. Fix Permessi
           sudo chown -R www-data:www-data /var/www/gligetta.dev
 
           # 7. Restart
           echo "🔄 Restarting PM2..."
           pm2 restart all
 
-          echo "✅ Deploy Completato!"
+          # 8. GENERAZIONE PDF
+          echo "⏳ Attesa avvio server (15s)..."
+          sleep 15
+          
+          # Rilevamento Porta dal .env (default 3000)
+          PORT=3000
+          if [ -f .env ]; then
+             ENV_PORT=$(grep "^PORT=" .env | cut -d '=' -f2)
+             if [ ! -z "$ENV_PORT" ]; then
+                 PORT=$ENV_PORT
+             fi
+          fi
+          
+          echo "🖨️  Avvio generazione PDF su porta $PORT..."
+          curl -f -s http://127.0.0.1:$PORT/internal/generate-pdf
+          
+          echo "✅ Deploy e Generazione PDF Completati!"

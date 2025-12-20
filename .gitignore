@@ -43,3 +43,5 @@ github_deploy_key.pub
 
 /public/pdfs/CV_Ligetta_en.pdf
 /public/pdfs/CV_Ligetta_it.pdf
+/test-deploy-local.sh
+/test-pipeline-2999.sh

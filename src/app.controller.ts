@@ -64,6 +64,29 @@ export class AppController {
     res.send(htmlContent);
   }
 
+  // Aggiungi questo nuovo metodo nel Controller
+  @Get('internal/generate-pdf')
+  public async triggerPdfGeneration(@Res() res: Response, @Req() req: Request) {
+    // Sicurezza basilare: accetta solo richieste da localhost (la VM stessa)
+    const clientIp = req.socket.remoteAddress;
+    if (!clientIp.includes('127.0.0.1') && !clientIp.includes('::1')) {
+       // Scommenta se vuoi proteggerlo, per ora lasciamo aperto per test
+       // return res.status(403).send('Forbidden');
+    }
+
+    console.log('🔄 Pipeline Trigger: Rigenerazione PDF avviata...');
+    
+    try {
+        // Chiamiamo il service e ASPETTIAMO che finisca
+        await this.appService.generateStaticPDFs();
+        console.log('✅ Pipeline Trigger: PDF rigenerati con successo.');
+        return res.status(200).send('PDF Generated Successfully');
+    } catch (error) {
+        console.error('❌ Pipeline Trigger Error:', error);
+        return res.status(500).send('Error generating PDF: ' + error.message);
+    }
+  }
+
   @Get('download-pdf')
   public async downloadPDF(
     @Req() req: Request,

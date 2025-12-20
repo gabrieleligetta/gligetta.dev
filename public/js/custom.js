@@ -45,28 +45,32 @@ $(document).ready(function () {
     }
   });
 
-  // --- PDF LISTENER (UNICO POSTO DOVE È DEFINITO) ---
+  // --- PDF LISTENER ---
   const pdfBtn = document.getElementById('myBtn');
   if(pdfBtn) {
-      // Rimuoviamo eventuali listener precedenti (sicurezza extra)
       const newBtn = pdfBtn.cloneNode(true);
       pdfBtn.parentNode.replaceChild(newBtn, pdfBtn);
       
       newBtn.addEventListener('click', function (event) {
         event.preventDefault(); 
         
-        // Crea il link per il download
         // @ts-ignore
         const currentLang = $('html').attr('lang') || 'it';
+        const fileName = `CV_Ligetta_${currentLang}.pdf`;
+        
+        console.log(`Attempting to download: /${fileName}`);
+
         const link = document.createElement('a');
-        link.href = `/download-pdf?lang=${currentLang}`;
+        link.href = `/${fileName}`; 
         link.target = '_blank';
-        link.download = `CV_Ligetta_${currentLang}.pdf`;
+        link.setAttribute('download', fileName); // Forziamo l'attributo
         document.body.appendChild(link);
         
-        // Clicca e rimuovi
         link.click();
-        document.body.removeChild(link);
+        
+        setTimeout(() => {
+            document.body.removeChild(link);
+        }, 100);
       });
   }
 });
