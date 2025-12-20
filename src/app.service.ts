@@ -88,7 +88,7 @@ export class AppService {
               while(node = walker.nextNode()) {
                   if(node.nodeValue.trim().length > 0) {
                       const parent = node.parentNode;
-                      if(parent.tagName !== 'SCRIPT' && parent.tagName !== 'STYLE' && !parent.closest('.terminal-active') && !parent.classList.contains('icon-language')) {
+                      if(parent.tagName !== 'SCRIPT' && parent.tagName !== 'STYLE' && !parent.closest('.terminal-active') && !parent.classList.contains('icon-language') && !parent.closest('.hacker-text')) {
                            targets.push({ type: 'text', item: node });
                       }
                   }
@@ -217,7 +217,7 @@ export class AppService {
                 textNodes.forEach(data => data.node.nodeValue = data.original);
               }
               
-              iteration += 1 / 2; 
+              iteration += 1.2;
             }, 30);
           };
 
