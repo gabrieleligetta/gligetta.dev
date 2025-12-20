@@ -65,7 +65,7 @@ export class AppService {
              profileText.innerHTML = '';
              const promptDiv = document.createElement('div');
              promptDiv.className = 'terminal-prompt';
-             promptDiv.innerHTML = '<span style="color: #4ade80; font-weight: bold;">gligetta@Gabriele-Ligetta</span> <span style="color: #38bdf8; font-weight: bold;">~</span> <span style="color: #9ca3af;">%</span> cat profile.txt';
+             promptDiv.innerHTML = '<span style="color: #4ade80; font-weight: bold;">root@gligetta</span> <span style="color: #38bdf8; font-weight: bold;">~</span> <span style="color: #9ca3af;">%</span> pv -qL 20 profile.txt';
              profileText.appendChild(promptDiv);
              const contentDiv = document.createElement('div');
              profileText.appendChild(contentDiv);

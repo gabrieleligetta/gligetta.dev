@@ -9,7 +9,7 @@
 }
 
 * {
-    font-family: var(--font-main) !important;
+    font-family: var(--font-main), sans-serif !important;
 }
 
 body {
@@ -72,7 +72,7 @@ p, .job-card ul li, .bottom-ul li {
 .job-meta {
     font-size: 0.95rem;
     color: #94a3b8;
-    font-family: var(--font-mono);
+    font-family: var(--font-mono), monospace;
     margin-bottom: 1.2rem;
     display: block;
     font-weight: 500;
@@ -97,8 +97,8 @@ p, .job-card ul li, .bottom-ul li {
 
 .image-container {
     position: relative;
-    width: 220px;
-    height: 220px;
+    width: 280px;
+    height: 280px;
     margin: 0 auto 2rem auto !important;
 
     /* Flexbox per centrare perfettamente il contenuto (testo o foto) */
@@ -118,8 +118,8 @@ p, .job-card ul li, .bottom-ul li {
 /* 1. L'IMMAGINE: Deve partire NASCOSTA per far funzionare il tuo custom.js */
 .image-container img {
     display: none; /* <--- ECCO IL FIX: Nasce nascosta! */
-    width: 200px;
-    height: 200px;
+    width: 260px;
+    height: 260px;
     object-fit: cover;
     border-radius: 50% !important;
     z-index: 5;
@@ -130,7 +130,7 @@ p, .job-card ul li, .bottom-ul li {
 /* Lo stilizziamo per sembrare un comando del terminale */
 #placeholder {
     color: var(--accent-color);
-    font-family: var(--font-mono);
+    font-family: var(--font-mono), monospace;
     font-size: 0.9rem;
     text-align: center;
     padding: 1rem;
@@ -149,7 +149,7 @@ p, .job-card ul li, .bottom-ul li {
 .image-container::before {
     content: "";
     position: absolute;
-    inset: 0px; /* Occupa tutto lo spazio esterno */
+    inset: 0; /* Occupa tutto lo spazio esterno */
     border-radius: 50%;
     border: 2px solid transparent;
     border-top-color: var(--accent-color); /* Colore solo sopra */
@@ -236,34 +236,36 @@ p, .job-card ul li, .bottom-ul li {
     font-size: 1.1rem;
 }
 
-/* --- PROFILO "MAC TERMINAL" --- */
+/* --- PROFILO "RETRO BRUTALIST" (Stile Cookie Banner) --- */
 .profile-text {
-    /* Nascondi all'inizio */
+    /* Visibilità base */
     visibility: hidden;
     opacity: 0;
     transition: opacity 0.3s ease;
-
     display: block !important;
     width: 100%;
 
-    /* FONT MAC TERMINAL (Menlo/Monaco sono i font nativi) */
-    font-family: Menlo, Monaco, Consolas, "Courier New", monospace !important;
-    font-size: 13px; /* Dimensione classica del terminale, molto più piccola e nitida */
-    line-height: 1.5;
-    color: #ffffff; /* Testo bianco puro */
+    /* --- IL LOOK "TEAL" --- */
+    background-color: #01a7a8 !important; /* Sfondo Verde Acqua */
+    color: #000000 !important;             /* Testo Nero */
+    border: 2px solid #000 !important;     /* Bordo Nero spesso */
+    border-radius: 0 !important;           /* Angoli vivi (Squadrati) */
 
-    background-color: #1e1e1e; /* Grigio scuro tipico VS Code / Mac Dark Mode */
-    border: 1px solid #333;
-    border-radius: 6px;
-    padding: 12px 15px;
+    /* OMBRA SOLIDA "HARD" */
+    box-shadow: 12px 12px 0 0 rgba(0, 0, 0, 0.85) !important;
+
+    padding: 20px;
     margin-top: 1rem;
+
+    /* Font */
+    font-family: 'JetBrains Mono', Menlo, Monaco, Consolas, monospace !important;
+    font-size: 14px; /* Leggermente più grande per leggibilità su teal */
+    line-height: 1.6;
+    font-weight: 500; /* Testo un po' più marcato */
 
     white-space: pre-wrap;
     overflow-wrap: break-word;
     text-align: left !important;
-
-    /* Ombra leggera */
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
 }
 
 .profile-text.terminal-active {
@@ -271,57 +273,48 @@ p, .job-card ul li, .bottom-ul li {
     opacity: 1;
 }
 
-/* Prompt stile Mac ZSH */
+/* --- PROMPT (Sovrascriviamo i colori neon inline) --- */
 .terminal-prompt {
     display: block;
-    margin-bottom: 6px;
+    margin-bottom: 12px;
     font-family: inherit;
-    color: #ffffff;
+    color: #000000 !important; /* Forza il nero */
+    border-bottom: 2px solid #000; /* Linea separatrice tipica retro */
+    padding-bottom: 10px;
 }
 
-/* Stile per i grassetti: ALTERNANZA BLU / ARANCIONE */
-/* Le parole dispari (1, 3, 5...) saranno BLU */
-.profile-text b:nth-of-type(odd), .profile-text strong:nth-of-type(odd) {
-    color: var(--accent-color); /* Blu */
-    font-weight: 700;
+/* Forziamo tutti gli span del prompt (user, host, path) a diventare neri */
+.terminal-prompt span {
+    color: #000000 !important;
+    font-weight: 800 !important; /* Molto grassetto per distinguersi */
 }
 
-/* Le parole pari (2, 4, 6...) saranno ARANCIONI */
-.profile-text b:nth-of-type(even), .profile-text strong:nth-of-type(even) {
-    color: #fb923c; /* Arancione */
-    font-weight: 700;
+/* --- PAROLE CHIAVE NEL TESTO --- */
+/* Rimuoviamo l'alternanza blu/arancio per coerenza col tema "inchiostro" */
+.profile-text b, .profile-text strong {
+    color: #000000 !important;
+    font-weight: 900 !important; /* Extra bold */
+    text-decoration: underline;  /* Sottolineato per enfasi vecchio stile */
 }
 
-/* Cursore: Blocco grigio (Mac Style) */
+/* --- CURSORE --- */
 .cursor-blink {
     display: inline-block;
-    width: 9px;
-    height: 15px;
-    background-color: #9ca3af; /* Grigio chiaro, non bianco sparato */
+    width: 10px;
+    height: 1.2em;
+    background-color: #000000 !important; /* Cursore Nero */
     vertical-align: text-bottom;
     animation: blink 1s step-end infinite;
-    margin-left: 1px;
-}
-
-/* Animazione cursore */
-@keyframes blink {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0; }
+    margin-left: 2px;
 }
 
 /* STAMPA */
 @media print {
     .profile-text {
-        visibility: visible !important;
-        opacity: 1 !important;
-        background: none !important;
-        border: none !important;
-        color: black !important;
         box-shadow: none !important;
-        padding: 0 !important;
+        border: 1px solid #000 !important;
+        background: none !important;
     }
-    .profile-text b, .profile-text strong { color: black !important; }
-    .terminal-prompt, .cursor-blink { display: none !important; }
 }
 
 /* Lista Skills */
@@ -350,7 +343,7 @@ p, .job-card ul li, .bottom-ul li {
 
 /* Stile base per il testo che cambia */
 .hacker-text {
-    font-family: var(--font-mono) !important; /* Importante per non far saltare il layout */
+    font-family: var(--font-mono), monospace !important; /* Importante per non far saltare il layout */
     cursor: default;
 
     /* Forza l'a capo se necessario */
@@ -471,11 +464,17 @@ p, .job-card ul li, .bottom-ul li {
     );
 
     /* MASCHERA: Taglia via il centro per lasciare solo il bordo */
-    -webkit-mask:
-        linear-gradient(#fff 0 0) content-box,
-        linear-gradient(#fff 0 0);
-    -webkit-mask-composite: xor;
+    /* Sintassi Standard (Firefox, Modern Browsers) */
+    mask:
+        linear-gradient(#fff, #fff) content-box,
+        linear-gradient(#fff, #fff);
     mask-composite: exclude;
+
+    /* Sintassi WebKit (Chrome, Safari, Edge, e vecchi browser) */
+    -webkit-mask:
+        linear-gradient(#fff, #fff) content-box,
+        linear-gradient(#fff, #fff);
+    -webkit-mask-composite: xor; /* 'xor' in WebKit equivale a 'exclude' per le maschere alpha */
 
     /* Animazione */
     animation: rotation 4s linear infinite;
@@ -503,7 +502,7 @@ p, .job-card ul li, .bottom-ul li {
     margin-bottom: 1.5rem;
 }
 
-.blackmarkers > li::marker { content: '>'; color: var(--accent-color); font-family: var(--font-mono); font-weight: bold; }
+.blackmarkers > li::marker { content: '>'; color: var(--accent-color); font-family: var(--font-mono), monospace; font-weight: bold; }
 .greenmarkers > li::marker { color: var(--accent-color); }
 
 /* --- UTILITIES --- */
@@ -567,7 +566,8 @@ p, .job-card ul li, .bottom-ul li {
 
 /* Responsive */
 @media only screen and (max-width: 991px) {
-    .image-container { width: 150px; height: 150px; }
+    .image-container { width: 180px; height: 180px; }
+    .image-container img { width: 160px; height: 160px; }
     .hide-sm { display: none; }
     .hide-md { visibility: visible; max-height: unset; margin-bottom: 2rem; }
     .lbb { border-left: none; padding-left: 0; }
@@ -582,7 +582,7 @@ p, .job-card ul li, .bottom-ul li {
     .glitch, .hacker-text { color: black !important; text-shadow: none !important; font-family: sans-serif !important; }
     .job-card { background: none !important; border: none !important; padding: 0 !important; box-shadow: none !important; }
     .image-container { margin: 0 0 1rem 0 !important; width: 150px !important; height: 150px !important; }
-    * { color: black !important; animation: none !important; transition: none !important; }
+    * { color: black !important; }
 
     .lbb h5, h2, .section-title {
         font-size: 1.25rem !important;
