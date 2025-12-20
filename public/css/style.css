@@ -1,660 +1,681 @@
+:root {
+    --bg-color: #0f172a;
+    --text-color: #cbd5e1;
+    --accent-color: #38bdf8;
+    --secondary-bg: #1e293b;
+    --border-color: #334155;
+    --font-main: 'Inter', sans-serif;
+    --font-mono: 'Fira Code', monospace;
+}
+
 * {
-    font-family: "Blinker", sans-serif !important;
+    font-family: var(--font-main) !important;
+}
+
+body {
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    overflow-x: hidden; /* Evita scroll orizzontale indesiderato */
 }
 
 a {
-    color: black;
+    color: var(--accent-color);
+    text-decoration: none;
+    transition: color 0.3s ease;
 }
 
 a:hover {
-    color: black;
+    color: #7dd3fc;
+    text-decoration: underline;
 }
+
+h1, h2, h3, h4, h5, h6 {
+    color: #f8fafc;
+    font-weight: 700;
+}
+
+/* --- TIPOGRAFIA --- */
 
 h1 {
     font-size: 3rem;
+    letter-spacing: -0.05em;
+    margin-bottom: 1rem;
 }
 
-.ml-4 {
-    margin-left: 4rem !important;
+.lbb h5, h2, .section-title {
+    font-size: 1.75rem;
+    font-weight: 600;
+    color: var(--accent-color);
+    margin-top: 3rem;
+    margin-bottom: 2rem !important;
+    letter-spacing: -0.02em;
 }
 
-.d-flex-center {
-    display: flex; /* Use flexbox */
-    justify-content: center; /* Center horizontally */
-    align-items: center; /* Center vertically */
-    width: 100%
+.job-card h3 {
+    font-size: 1.4rem !important;
+    font-weight: 700;
+    color: white;
+    margin-bottom: 0.5rem;
+    transition: color 0.3s ease;
 }
 
-.image-container {
-    width: 300px; /* Set a fixed width */
-    height: 300px; /* Set a fixed height */
-    overflow: hidden; /* Hide overflow */
-    border-radius: 50% !important;
-    border: 1px solid rgb(0, 0, 0, 0.1);
-    cursor: pointer;
+.job-card:hover h3 {
+    color: var(--accent-color);
 }
 
-.image-container img {
-    width: 100%; /* Ensure image fills container */
-    height: 100%; /* Ensure image fills container */
-    object-fit: cover; /* Scale image to cover container */
-    border-radius: 50% !important;
-    display: none; /* Initially hidden */
-    transition: display 1s ease; /* Fade transition with a duration of 6 seconds */
+p, .job-card ul li, .bottom-ul li {
+    font-size: 1.05rem;
+    line-height: 1.7;
+    color: #cbd5e1;
 }
 
-p {
-    font-size: 1rem;
+.job-meta {
+    font-size: 0.95rem;
+    color: #94a3b8;
+    font-family: var(--font-mono);
+    margin-bottom: 1.2rem;
+    display: block;
+    font-weight: 500;
 }
 
-.bottom-ul {
-    list-style-position: inside;
-    line-height: 2;
-    font-size: 1.25rem;
-}
+.ml-4 { margin-left: 4rem !important; }
 
-.right-ul {
-    list-style-position: outside;
-    line-height: 1;
-    padding-left: 8px;
-}
-
-.notomia-ul {
-    list-style-position: outside;
-    line-height: 1;
-    padding-left: 1rem;
-}
-
-.unselectable {
-    -moz-user-select: -moz-none;
-    -khtml-user-select: none;
-    -webkit-user-select: none;
-    -o-user-select: none;
-    user-select: none;
-}
-
-
-.hide-md {
-    visibility: hidden;
-    max-height: 0;
-}
-
-.hide-sm {
-    visibility: visible;
-    max-height: unset;
-}
-
-i {
-    font-size: 1.5rem;
-}
-
-.graymarkers > li::marker {
-    color: #5f6e79; /* Change marker color */
-}
-
-.greenmarkers > li::marker {
-    color: #0F657E; /* Change marker color */
-}
-
-.blackmarkers > li::marker {
-    /* Change marker color */
-    content: '◾'; /* Empty content */
-    background: #000000;
-    font-size: 1rem;
-}
-
-.blackmarkers > li:first-child::marker {
-    content: ''; /* Empty content */
-    color: #0F657E;
-    font-size: 1rem;
-}
-
-li span {
-    position: relative;
-    left: 20px;
-}
+/* --- SIDEBAR (FIX LAYOUT) --- */
 
 .bg-grayish {
-    background-color: #CFDFE6;
-
+    background-color: var(--secondary-bg);
+    border-right: 1px solid var(--border-color);
+    padding-top: 2rem !important;
+    min-height: 100vh;
+    /* FLEXBOX: Allinea tutto verticalmente al centro della colonna */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
 }
 
-.bbb {
-    border-bottom: 2px solid black; /* Set the color and thickness of the bottom border */
+/* --- FOTO PROFILO "TECH PORTAL" (FIX JS TOGGLE) --- */
+
+.image-container {
+    position: relative;
+    width: 220px;
+    height: 220px;
+    margin: 0 auto 2rem auto !important;
+
+    /* Flexbox per centrare perfettamente il contenuto (testo o foto) */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    border: none !important;
+    border-radius: 50%;
+    box-shadow: none !important;
+    background: rgba(15, 23, 42, 0.5); /* Sfondo scuro del portale */
+    cursor: pointer;
+    overflow: hidden; /* Importante per contenere gli effetti */
+    flex-shrink: 0;
 }
 
-.lbb {
-    border-left: 2px solid black; /* Set the color and thickness of the bottom border */
+/* 1. L'IMMAGINE: Deve partire NASCOSTA per far funzionare il tuo custom.js */
+.image-container img {
+    display: none; /* <--- ECCO IL FIX: Nasce nascosta! */
+    width: 200px;
+    height: 200px;
+    object-fit: cover;
+    border-radius: 50% !important;
+    z-index: 5;
+    box-shadow: 0 0 20px rgba(56, 189, 248, 0.3);
 }
 
-.justify {
-    text-align: justify;
+/* 2. IL TESTO PLACEHOLDER ("Clicca per vedere...") */
+/* Lo stilizziamo per sembrare un comando del terminale */
+#placeholder {
+    color: var(--accent-color);
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
+    text-align: center;
+    padding: 1rem;
+    z-index: 6; /* Sta sopra agli anelli */
+    animation: pulse-text 2s infinite;
+    pointer-events: none; /* Cliccando il testo, clicchi il container */
 }
 
-.white {
+/* Animazione pulsante per il testo */
+@keyframes pulse-text {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.6; }
+}
+
+/* ANELLO 1: Ruota in senso orario (AZZURRO) */
+.image-container::before {
+    content: "";
+    position: absolute;
+    inset: 0px; /* Occupa tutto lo spazio esterno */
+    border-radius: 50%;
+    border: 2px solid transparent;
+    border-top-color: var(--accent-color); /* Colore solo sopra */
+    border-right-color: rgba(56, 189, 248, 0.3); /* Colore sfumato a destra */
+    animation: spin 4s linear infinite;
+    z-index: 1;
+}
+
+/* ANELLO 2: Ruota in senso antiorario (ARANCIONE) */
+.image-container::after {
+    content: "";
+    position: absolute;
+    inset: 10px; /* Più interno di 10px */
+    border-radius: 50%;
+    border: 2px solid transparent;
+    /* ARANCIONE ACCESO */
+    border-bottom-color: #fb923c;
+    /* ARANCIONE SFUMATO */
+    border-left-color: rgba(251, 146, 60, 0.3);
+    animation: spin-reverse 6s linear infinite;
+    z-index: 2;
+}
+
+/* Effetto Hover: Gli anelli accelerano e brillano di più (MANTENENDO I COLORI) */
+.image-container:hover::before {
+    animation-duration: 1s;
+    border-top-color: var(--accent-color); /* Mantiene l'azzurro */
+    box-shadow: 0 0 20px var(--accent-color); /* Bagliore azzurro più intenso */
+}
+.image-container:hover::after {
+    animation-duration: 2s;
+    border-bottom-color: #fb923c; /* Mantiene l'arancione */
+    box-shadow: 0 0 20px #fb923c; /* Bagliore arancione più intenso */
+}
+
+/* Animazioni Rotazione */
+@keyframes spin { 100% { transform: rotate(360deg); } }
+@keyframes spin-reverse { 100% { transform: rotate(-360deg); } }
+
+
+/* BLOCCHI SIDEBAR (Contatti, Profilo, Skills) */
+/* Questo è il segreto per allineare tutto: una larghezza fissa invisibile */
+.sidebar-block {
+    display: block;           /* Come richiesto */
+    width: 100%;              /* Occupa tutto lo spazio disponibile... */
+    max-width: 260px;         /* ...ma si ferma a 260px per non uscire dalla colonna */
+    margin: 0 auto 1.5rem auto; /* Centrato nel mezzo della colonna grigia */
+    text-align: left;         /* Allinea tutto a sinistra */
+    overflow: hidden;         /* Taglia tutto ciò che prova a uscire */
+    padding-bottom: 1.5rem;
+}
+
+/* Titoli nella sidebar */
+.sidebar-block h4 {
+    color: white;
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+/* Linea divisoria */
+.sidebar-divider {
+    border-bottom: 1px solid var(--border-color);
+    margin-bottom: 1.5rem;
+    width: 100%;
+}
+
+/* Icone e testi contatti */
+.sidebar-block p {
+    font-size: 0.95rem;
+    color: #cbd5e1;
+    margin-bottom: 0.8rem;
+    display: flex;
+    align-items: center;
+}
+
+.sidebar-block p i {
+    margin-right: 12px;
+    width: 20px;
+    text-align: center;
+    color: var(--accent-color);
+    font-size: 1.1rem;
+}
+
+/* --- PROFILO "MAC TERMINAL" --- */
+.profile-text {
+    /* Nascondi all'inizio */
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+
+    display: block !important;
+    width: 100%;
+
+    /* FONT MAC TERMINAL (Menlo/Monaco sono i font nativi) */
+    font-family: Menlo, Monaco, Consolas, "Courier New", monospace !important;
+    font-size: 13px; /* Dimensione classica del terminale, molto più piccola e nitida */
+    line-height: 1.5;
+    color: #ffffff; /* Testo bianco puro */
+
+    background-color: #1e1e1e; /* Grigio scuro tipico VS Code / Mac Dark Mode */
+    border: 1px solid #333;
+    border-radius: 6px;
+    padding: 12px 15px;
+    margin-top: 1rem;
+
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+    text-align: left !important;
+
+    /* Ombra leggera */
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+}
+
+.profile-text.terminal-active {
+    visibility: visible;
+    opacity: 1;
+}
+
+/* Prompt stile Mac ZSH */
+.terminal-prompt {
+    display: block;
+    margin-bottom: 6px;
+    font-family: inherit;
+    color: #ffffff;
+}
+
+/* Stile per i grassetti: ALTERNANZA BLU / ARANCIONE */
+/* Le parole dispari (1, 3, 5...) saranno BLU */
+.profile-text b:nth-of-type(odd), .profile-text strong:nth-of-type(odd) {
+    color: var(--accent-color); /* Blu */
+    font-weight: 700;
+}
+
+/* Le parole pari (2, 4, 6...) saranno ARANCIONI */
+.profile-text b:nth-of-type(even), .profile-text strong:nth-of-type(even) {
+    color: #fb923c; /* Arancione */
+    font-weight: 700;
+}
+
+/* Cursore: Blocco grigio (Mac Style) */
+.cursor-blink {
+    display: inline-block;
+    width: 9px;
+    height: 15px;
+    background-color: #9ca3af; /* Grigio chiaro, non bianco sparato */
+    vertical-align: text-bottom;
+    animation: blink 1s step-end infinite;
+    margin-left: 1px;
+}
+
+/* Animazione cursore */
+@keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+}
+
+/* STAMPA */
+@media print {
+    .profile-text {
+        visibility: visible !important;
+        opacity: 1 !important;
+        background: none !important;
+        border: none !important;
+        color: black !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+    }
+    .profile-text b, .profile-text strong { color: black !important; }
+    .terminal-prompt, .cursor-blink { display: none !important; }
+}
+
+/* Lista Skills */
+.sidebar-block ul {
+    padding-left: 0;
+    list-style: none;
+}
+
+.sidebar-block ul li {
+    margin-bottom: 0.5rem;
+    font-size: 1rem;
+    display: flex;
+    align-items: center;
+    color: #cbd5e1;
+}
+
+.sidebar-block ul li::before {
+    content: "•";
+    color: var(--accent-color);
+    font-weight: bold;
+    display: inline-block;
+    width: 1em;
+}
+
+/* --- ANIMAZIONI HACKER & GLITCH --- */
+
+/* Stile base per il testo che cambia */
+.hacker-text {
+    font-family: var(--font-mono) !important; /* Importante per non far saltare il layout */
+    cursor: default;
+
+    /* Forza l'a capo se necessario */
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+    white-space: normal; /* Assicura che gli spazi funzionino come a capo */
+
+    /* Assicura che non forzi larghezze strane */
+    max-width: 100%;
+    display: inline-block;
+}
+
+/* Glitch Effect (Solo per il titolo principale H1) */
+.glitch-wrapper {
+    position: relative;
+    display: inline-block;
+}
+
+.glitch {
+    position: relative;
     color: white;
 }
 
-.slateg {
-    color: #0F657E;
+.glitch::before,
+.glitch::after {
+    content: attr(data-text);
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: var(--bg-color);
 }
 
-.privacy {
-    color: #8a8a8a;
-    font-size: 10px;
+.glitch::before {
+    left: 2px;
+    text-shadow: -2px 0 #ff00c1;
+    clip: rect(44px, 450px, 56px, 0);
+    animation: glitch-anim 5s infinite linear alternate-reverse;
 }
 
-/*download button classes*/
+.glitch::after {
+    left: -2px;
+    text-shadow: -2px 0 #00fff9;
+    clip: rect(44px, 450px, 56px, 0);
+    animation: glitch-anim2 5s infinite linear alternate-reverse;
+}
+
+@keyframes glitch-anim {
+    0% { clip: rect(31px, 9999px, 94px, 0); transform: skew(0.85deg); }
+    5% { clip: rect(70px, 9999px, 11px, 0); transform: skew(0.4deg); }
+    10% { clip: rect(25px, 9999px, 86px, 0); transform: skew(0.06deg); }
+    /* ... altri frame randomici ... */
+    50% { clip: rect(78px, 9999px, 37px, 0); transform: skew(0.5deg); }
+    100% { clip: rect(96px, 9999px, 3px, 0); transform: skew(0.2deg); }
+}
+
+@keyframes glitch-anim2 {
+    0% { clip: rect(15px, 9999px, 62px, 0); transform: skew(0.3deg); }
+    50% { clip: rect(40px, 9999px, 12px, 0); transform: skew(0.5deg); }
+    100% { clip: rect(88px, 9999px, 12px, 0); transform: skew(0.7deg); }
+}
+
+/* --- DEFINIZIONE VARIABILE ANIMATA (Necessaria per la rotazione fluida) --- */
+@property --gradient-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+/* --- CARD STYLE --- */
+.job-card {
+    position: relative;
+    background-color: rgba(30, 41, 59, 0.5);
+    border: 1px solid var(--border-color); /* Bordo statico di base */
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+    transition: all 0.3s ease;
+
+    /* Effetto vetro */
+    backdrop-filter: blur(5px);
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+
+    /* Importante: permettiamo all'effetto di uscire leggermente se serve */
+    overflow: visible;
+}
+
+/* Effetto Hover sulla card (sollevamento) */
+.job-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 15px -3px rgba(56, 189, 248, 0.2);
+    background-color: rgba(30, 41, 59, 0.8);
+    border-color: transparent; /* Nascondiamo il bordo grigio per mostrare le luci */
+}
+
+/* --- IL BORDO LUMINOSO ANIMATO --- */
+.job-card::before {
+    content: "";
+    position: absolute;
+    /* Copre esattamente il bordo della card + 2px extra */
+    inset: -2px;
+    z-index: 2; /* Sta SOPRA la card (effetto overlay) */
+    pointer-events: none; /* Non blocca i click */
+
+    border-radius: 13px; /* Leggermente più curvo della card */
+    padding: 2px; /* Spessore del bordo luminoso */
+
+    /* IL GRADIENTE MAGICO: Blu -> Trasparente -> Arancione -> Trasparente */
+    background: conic-gradient(
+        from var(--gradient-angle),
+        var(--accent-color) 0%,   /* Luce Blu */
+        transparent 20%,          /* Coda */
+        transparent 50%,
+        #fb923c 50%,              /* Luce Arancione */
+        transparent 70%,          /* Coda */
+        transparent 100%
+    );
+
+    /* MASCHERA: Taglia via il centro per lasciare solo il bordo */
+    -webkit-mask:
+        linear-gradient(#fff 0 0) content-box,
+        linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+
+    /* Animazione */
+    animation: rotation 4s linear infinite;
+
+    /* Default: invisibile. Appare all'hover */
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+/* Mostra le luci all'hover */
+.job-card:hover::before {
+    opacity: 1;
+}
+
+/* Definizione dell'animazione circolare */
+@keyframes rotation {
+    0% { --gradient-angle: 0deg; }
+    100% { --gradient-angle: 360deg; }
+}
+
+/* Liste standard */
+.right-ul, .notomia-ul {
+    padding-left: 1.5rem !important;
+    list-style-position: outside;
+    margin-bottom: 1.5rem;
+}
+
+.blackmarkers > li::marker { content: '>'; color: var(--accent-color); font-family: var(--font-mono); font-weight: bold; }
+.greenmarkers > li::marker { color: var(--accent-color); }
+
+/* --- UTILITIES --- */
+.lbb { border-left: 1px solid var(--border-color); padding-left: 2rem; }
+.bbb { border-bottom: 1px solid var(--border-color); margin-bottom: 2rem; padding-bottom: 2rem; }
+.hide-md { visibility: hidden; max-height: 0; }
+.hide-sm { visibility: visible; max-height: unset; }
+.unselectable { user-select: none; }
+.slateg { color: var(--accent-color); }
+.privacy { color: #475569; font-size: 12px; margin-top: 4rem; }
+
+/* Buttons */
+.icon-save, .icon-language {
+    position: fixed;
+    z-index: 99;
+    border: none;
+    outline: none;
+    background-color: var(--secondary-bg);
+    color: var(--accent-color);
+    cursor: pointer;
+    padding: 15px;
+    font-size: 24px;
+    border-radius: 50%;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    transition: all 0.2s ease;
+}
+
 .icon-save {
-    position: fixed; /* Fixed/sticky position */
-    z-index: 99; /* Make sure it does not overlap */
-    border: none; /* Remove borders */
-    outline: none; /* Remove outline */
-    background-color: transparent; /* Set a background color */
-    color: transparent; /* Text color */
-    cursor: pointer; /* Add a mouse pointer on hover */
-    padding: 15px; /* Some padding */
-    bottom: 20px; /* Place the button at the bottom of the page */
-    right: 30px; /* Place the button 30px from the right */
-    font-size: 50px; /* Increase font size */
-    transition: transform .2s; /* Animation */
+    bottom: 30px;
+    right: 30px;
 }
 
 .icon-language {
-    position: fixed; /* Fixed/sticky position */
-    bottom: 20px; /* Place the button at the bottom of the page */
-    left: 30px; /* Place the button 30px from the right */
-    z-index: 99; /* Make sure it does not overlap */
-    border: none; /* Remove borders */
-    outline: none; /* Remove outline */
-    background-color: transparent; /* Set a background color */
-    color: transparent; /* Text color */
-    cursor: pointer; /* Add a mouse pointer on hover */
-    padding: 15px; /* Some padding */
-    font-size: 50px; /* Increase font size */
-    transition: transform .2s; /* Animation */
+    bottom: 30px;
+    left: 30px;
 }
 
-.icon-save:hover {
-    transform: scale(1.5);
+.icon-save:hover, .icon-language:hover {
+    transform: translateY(-5px);
+    background-color: var(--accent-color);
+    color: var(--bg-color);
 }
 
-.icon-language:hover {
-    transform: scale(1.5);
-}
-
+/* Scrollbar */
 ::-webkit-scrollbar {
-    width: 0;
-    height: 0;
+    width: 8px;
 }
 
-/* Optionally, style the scrollbar track and thumb */
 ::-webkit-scrollbar-track {
-    background-color: transparent; /* Change this to match your background */
+    background: var(--bg-color);
 }
 
 ::-webkit-scrollbar-thumb {
-    background-color: transparent; /* Change this to match your background */
+    background: var(--border-color);
+    border-radius: 4px;
 }
 
-/* Hide markers for Safari */
-@media screen and (-webkit-min-device-pixel-ratio: 0) {
-    /* For Safari */
-    .right-ul {
-        list-style: none;
-    }
+::-webkit-scrollbar-thumb:hover {
+    background: #475569;
 }
 
-@media only screen and (max-width: 1199px) {
-    .image-container {
-        width: 250px; /* Set a fixed width */
-        height: 250px; /* Set a fixed height */
-    }
-}
-
+/* Responsive */
 @media only screen and (max-width: 991px) {
-    .image-container {
-        width: 200px; /* Set a fixed width */
-        height: 200px; /* Set a fixed height */
-    }
-
-    .bottom-ul {
-        font-size: 1rem;
-    }
+    .image-container { width: 150px; height: 150px; }
+    .hide-sm { display: none; }
+    .hide-md { visibility: visible; max-height: unset; margin-bottom: 2rem; }
+    .lbb { border-left: none; padding-left: 0; }
+    .ml-4 { margin-left: 0 !important; }
 }
 
-@media only screen and (max-width: 805px) {
-    p {
-        padding: 0 !important;
-    }
-
-    .hide-sm {
-        visibility: visible;
-        max-height: unset;
-    }
-
-    .hide-md {
-        visibility: hidden;
-        max-height: 0;
-    }
-}
-
-@media only screen and (max-width: 767px) {
-    .image-container {
-        width: 300px; /* Set a fixed width */
-        height: 300px; /* Set a fixed height */
-    }
-
-    .hide-sm {
-        visibility: hidden;
-        max-height: 0;
-    }
-
-    .hide-md {
-        visibility: visible;
-        max-height: unset;
-        margin-bottom: 3rem;
-        margin-top: 3rem;
-    }
-
-    .icon-language, .icon-save {
-        font-size: 30px; /* Increase font size */
-        padding: 0;
-    }
-}
-
-@media only screen and (max-width: 300px) {
-    .image-container {
-        width: 200px; /* Set a fixed width */
-        height: 200px; /* Set a fixed height */
-    }
-
-    h5 {
-        padding: 0 !important;
-    }
-
-    .hide-sm {
-        display: none;
-    }
-
-    .hide-md {
-        margin-top: 1rem;
-        display: block;
-        margin-bottom: 3rem;
-        font-size: 2.2rem;
-    }
-
-    .m-5 {
-        margin: 0 !important;
-    }
-
-    .ml-4 {
-        margin-left: 1px !important;
-    }
-
-    .lbb {
-        margin-top: 3rem !important;
-    }
-
-    .icon-language, .icon-save {
-        font-size: 30px; /* Increase font size */
-        bottom: 10px;
-    }
-
-    .icon-language {
-        left: 10px;
-    }
-
-    .icon-save {
-        right: 10px;
-    }
-}
-
+/* --- PRINT (PDF) --- */
 @media print {
-    * {
+    .bg-grayish { display: block !important; text-align: left !important; padding-top: 1rem !important; background-color: #CFDFE6 !important; }
+    .sidebar-block { max-width: none !important; margin: 0 !important; page-break-inside: avoid; }
+    .sidebar-divider, .glitch::before, .glitch::after { display: none !important; }
+    .glitch, .hacker-text { color: black !important; text-shadow: none !important; font-family: sans-serif !important; }
+    .job-card { background: none !important; border: none !important; padding: 0 !important; box-shadow: none !important; }
+    .image-container { margin: 0 0 1rem 0 !important; width: 150px !important; height: 150px !important; }
+    * { color: black !important; animation: none !important; transition: none !important; }
+
+    .lbb h5, h2, .section-title {
+        font-size: 1.25rem !important;
+        margin-top: 1rem !important;
+        margin-bottom: 0.5rem !important;
+        color: #0F657E !important;
+    }
+
+    .job-card h3 {
+        color: black !important;
+        font-size: 1rem !important;
+        margin-top: 2rem !important;
+    }
+
+    .job-meta {
+        color: black !important;
         font-family: "Blinker", sans-serif !important;
+        margin-bottom: 0.5rem !important;
     }
 
-    p {
-        margin-bottom: 0.6rem;
+    .sidebar-block p i {
+        color: black !important;
     }
 
-    @page {
-        margin: 0;
-        size: A4 !important;
-    }
-
-    .blackmarkers > li::marker {
-        content: ''; /* Empty content */
-        color: #000000; /* Change marker color */
-        font-size: 1rem;
-    }
-
-    .right-ul {
-        padding-left: 11px !important;
-    }
-
-    .blackmarkers > li:first-child::marker {
-        list-style-position: inside !important;
-    }
-
-    .greenmarkers > li {
-        margin-bottom: 0.5rem;
-    }
-
-    a {
-        text-decoration: none;
-    }
-
-    .bottom-ul {
-        font-size: 1rem;
-        line-height: 1.5;
-    }
-
-    .m-5 {
-        margin: 1rem 1rem 1rem 3rem !important;
-    }
-
-    .mt-5 {
-        margin-top: 0.5rem !important;
-    }
-
-    .mb-5 {
-        margin-bottom: 1rem !important;
-    }
-
-    .pt-5 {
-        padding-top: 1rem !important;
-    }
-
-    .pb-5 {
-        padding-bottom: 0 !important;
-    }
-
-    .image-container {
-        width: 250px !important; /* Set a fixed width */
-        height: 250px !important; /* Set a fixed height */
-        border-radius: 50% !important;
-        overflow: hidden !important; /* Hide overflow */
-    }
-
-    .image-container img {
-        width: 100%; /* Ensure image fills container */
-        height: 100%; /* Ensure image fills container */
-        object-fit: cover; /* Scale image to cover container */
-        border-radius: 50% !important;
-    }
-
-    body {
-        min-width: 992px !important;
-        padding-right: 0;
-        padding-left: 0;
-        margin-right: 0;
-        margin-left: 0;
-    }
-
-    .container {
-        min-width: 992px !important;
-        padding-right: 0;
-        padding-left: 0;
-        margin-right: 0;
-        margin-left: 0;
-    }
-
-    .no-print {
+    .sidebar-block ul li::before {
         display: none !important;
     }
 
-    .col-print-1 {
-        width: 8%;
-        float: left;
+    .sidebar-block h4 {
+        color: black !important;
+        font-size: 1.25rem !important;
+        margin-bottom: 0.5rem !important;
+        text-transform: none !important;
     }
 
-    .col-print-2 {
-        width: 16%;
-        float: left;
+    .profile-text {
+        visibility: visible !important;
+        opacity: 1 !important;
+        background: none !important;
+        border: none !important;
+        color: black !important;
+        box-shadow: none !important;
+        padding: 0 !important;
     }
+    .profile-text b, .profile-text strong { color: black !important; text-shadow: none; }
+    .terminal-prompt, .cursor-blink { display: none !important; }
 
-    .col-print-3 {
-        width: 25%;
-        float: left;
+    .sidebar-block ul li {
+        color: black !important;
     }
-
-    .col-print-4 {
-        width: 33%;
-        float: left;
-    }
-
-    .col-print-5 {
-        width: 42%;
-        float: left;
-    }
-
-    .col-print-6 {
-        width: 50%;
-        float: left;
-    }
-
-    .col-print-7 {
-        width: 58%;
-        float: left;
-    }
-
-    .col-print-8 {
-        width: 66%;
-        float: left;
-    }
-
-    .col-print-9 {
-        width: 75%;
-        float: left;
-    }
-
-    .col-print-10 {
-        width: 83%;
-        float: left;
-    }
-
-    .col-print-11 {
-        width: 92%;
-        float: left;
-    }
-
-    .col-print-12 {
-        width: 100%;
-        float: left;
-    }
-}
-
-.blinker-thin {
-    font-family: "Blinker", sans-serif;
-    font-weight: 100;
-    font-style: normal;
-}
-
-.blinker-extralight {
-    font-family: "Blinker", sans-serif;
-    font-weight: 200;
-    font-style: normal;
-}
-
-.blinker-light {
-    font-family: "Blinker", sans-serif;
-    font-weight: 300;
-    font-style: normal;
-}
-
-.blinker-regular {
-    font-family: "Blinker", sans-serif;
-    font-weight: 400;
-    font-style: normal;
-}
-
-.blinker-semibold {
-    font-family: "Blinker", sans-serif;
-    font-weight: 600;
-    font-style: normal;
-}
-
-.blinker-bold {
-    font-family: "Blinker", sans-serif;
-    font-weight: 700;
-    font-style: normal;
-}
-
-.blinker-extrabold {
-    font-family: "Blinker", sans-serif;
-    font-weight: 800;
-    font-style: normal;
-}
-
-.blinker-black {
-    font-family: "Blinker", sans-serif;
-    font-weight: 900;
-    font-style: normal;
-}
-
-.pdf-print {
-    * {
-        font-family: "Blinker", sans-serif !important;
-    }
-
-    @page {
-        margin: 0;
-        size: A3 !important;
-    }
-
 
     .blackmarkers > li::marker {
-        color: #000000; /* Change marker color */
-        font-size: 1rem;
+        content: '◾';
+        color: black !important;
+        font-family: "Blinker", sans-serif;
     }
 
-
-    a {
-        text-decoration: none;
+    .greenmarkers > li::marker {
+        color: #0F657E !important;
     }
 
-    p {
-        margin-bottom: 1rem;
+    .slateg {
+        color: #0F657E !important;
     }
 
-    .bottom-ul {
-        font-size: 1rem;
-        line-height: 1.5;
-    }
+    /* Grid system for print */
+    .col-print-1 { width: 8%; float: left; }
+    .col-print-2 { width: 16%; float: left; }
+    .col-print-3 { width: 25%; float: left; }
+    .col-print-4 { width: 33%; float: left; }
+    .col-print-5 { width: 42%; float: left; }
+    .col-print-6 { width: 50%; float: left; }
+    .col-print-7 { width: 58%; float: left; }
+    .col-print-8 { width: 66%; float: left; }
+    .col-print-9 { width: 75%; float: left; }
+    .col-print-10 { width: 83%; float: left; }
+    .col-print-11 { width: 92%; float: left; }
+    .col-print-12 { width: 100%; float: left; }
 
-    .m-5 {
-        margin: 1rem 1rem 1rem 3rem !important;
-    }
+    /* Fix per la stampa: rimuove gli anelli */
+    .image-container::before, .image-container::after { display: none !important; }
+    .image-container { border: none !important; background: none !important; }
+    .image-container img { display: block !important; } /* Forza la foto in stampa */
+    #placeholder { display: none !important; }
 
-    .mt-5 {
-        margin-top: 0.5rem !important;
-    }
-
-    .mb-5 {
+    /* FIX STAMPA PER LE CARD */
+    .job-card::before { display: none !important; }
+    .job-card {
+        border: none !important;
+        background: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
         margin-bottom: 1rem !important;
-    }
-
-    .pt-5 {
-        padding-top: 1rem !important;
-    }
-
-    .pb-5 {
-        padding-bottom: 0 !important;
-    }
-
-    .image-container {
-        width: 250px !important; /* Set a fixed width */
-        height: 250px !important; /* Set a fixed height */
-        border-radius: 50% !important;
-        overflow: hidden !important; /* Hide overflow */
-    }
-
-    .image-container img {
-        width: 100%; /* Ensure image fills container */
-        height: 100%; /* Ensure image fills container */
-        border-radius: 50% !important;
-        object-fit: cover; /* Scale image to cover container */
-    }
-
-    body {
-        min-width: 992px !important;
-        padding-right: 0;
-        padding-left: 0;
-        margin-right: 0;
-        margin-left: 0;
-    }
-
-    .container {
-        min-width: 992px !important;
-        padding-right: 0;
-        padding-left: 0;
-        margin-right: 0;
-        margin-left: 0;
-    }
-
-    .no-print {
-        display: none !important;
-    }
-
-    .col-print-1 {
-        width: 8%;
-        float: left;
-    }
-
-    .col-print-2 {
-        width: 16%;
-        float: left;
-    }
-
-    .col-print-3 {
-        width: 25%;
-        float: left;
-    }
-
-    .col-print-4 {
-        width: 33%;
-        float: left;
-    }
-
-    .col-print-5 {
-        width: 42%;
-        float: left;
-    }
-
-    .col-print-6 {
-        width: 50%;
-        float: left;
-    }
-
-    .col-print-7 {
-        width: 58%;
-        float: left;
-    }
-
-    .col-print-8 {
-        width: 66%;
-        float: left;
-    }
-
-    .col-print-9 {
-        width: 75%;
-        float: left;
-    }
-
-    .col-print-10 {
-        width: 83%;
-        float: left;
-    }
-
-    .col-print-11 {
-        width: 92%;
-        float: left;
-    }
-
-    .col-print-12 {
-        width: 100%;
-        float: left;
+        page-break-inside: avoid;
     }
 }
