@@ -40,3 +40,6 @@ lerna-debug.log*
 keys/
 github_deploy_key
 github_deploy_key.pub
+
+/public/pdfs/CV_Ligetta_en.pdf
+/public/pdfs/CV_Ligetta_it.pdf
