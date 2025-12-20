@@ -506,7 +506,7 @@ p, .job-card ul li, .bottom-ul li {
 .greenmarkers > li::marker { color: var(--accent-color); }
 
 /* --- UTILITIES --- */
-.lbb { border-left: 1px solid var(--border-color); padding-left: 2rem; }
+.lbb { border-left: none; padding-left: 2rem; }
 .bbb { border-bottom: 1px solid var(--border-color); margin-bottom: 2rem; padding-bottom: 2rem; }
 .hide-md { visibility: hidden; max-height: 0; }
 .hide-sm { visibility: visible; max-height: unset; }

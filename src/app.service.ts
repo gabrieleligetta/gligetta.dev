@@ -294,15 +294,15 @@ export class AppService {
 
   getRightColumn(i18n: I18nContext): string {
     return `
-            <div id="rightColumnRow" class="row m-5">
-              <div class="glitch-wrapper hide-sm">
+            <div id="rightColumnRow" class="row py-4 px-2 m-md-5">
+              <div class="glitch-wrapper hide-sm text-center text-md-start">
                  <h1 id="nameTitleRight" class="glitch fw-bolder hacker-text" data-text="Gabriele Ligetta">Gabriele Ligetta</h1>
               </div>
             </div>
 
-            <div class="row m-5 ml-4 lbb">
+            <div class="row py-3 px-1 m-md-5 ml-md-4 lbb">
             
-            <h2 class="section-title slateg blackmarkers hacker-text"><span>${i18n.t(this.currentLanguage + '.work_experiences')}</span></h2>
+            <h2 class="section-title slateg blackmarkers hacker-text text-center text-md-start"><span>${i18n.t(this.currentLanguage + '.work_experiences')}</span></h2>
             
             <div class="job-card">
                 <h3><span class="hacker-text">${i18n.t(this.currentLanguage + '.notomia.experience')}</span></h3>
@@ -337,7 +337,7 @@ export class AppService {
                 </ul>
             </div>
 
-            <h2 class="section-title slateg blackmarkers mt-5 hacker-text"><span>${i18n.t(this.currentLanguage + '.personal_experiences')}</span></h2>
+            <h2 class="section-title slateg blackmarkers mt-5 hacker-text text-center text-md-start"><span>${i18n.t(this.currentLanguage + '.personal_experiences')}</span></h2>
             
             <div class="job-card">
                 <h3><span class="hacker-text">${i18n.t(this.currentLanguage + '.oneSpellPerRound.experience')}</span></h3>
@@ -367,7 +367,7 @@ export class AppService {
                 </ul>
             </div>
 
-            <h2 class="section-title slateg blackmarkers mt-5 hacker-text"><span>${i18n.t(this.currentLanguage + '.school_experiences')}</span></h2>
+            <h2 class="section-title slateg blackmarkers mt-5 hacker-text text-center text-md-start"><span>${i18n.t(this.currentLanguage + '.school_experiences')}</span></h2>
              
             <div class="job-card">
                 <h3><span class="hacker-text">${i18n.t(this.currentLanguage + '.school_1')}</span></h3>
