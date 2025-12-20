@@ -30,7 +30,7 @@ export class AppService {
       `<script>
         document.addEventListener('DOMContentLoaded', () => {
           
-          // --- FUNZIONE TYPEWRITER ---
+          // --- TYPEWRITER ---
           const typeWriterHTML = async (element, htmlContent, speed = 50) => {
              const cursor = document.createElement('span');
              cursor.className = 'cursor-blink';
@@ -43,135 +43,178 @@ export class AppService {
                          cursor.remove();
                          parent.appendChild(document.createTextNode(text[i]));
                          parent.appendChild(cursor);
-                         // Velocità lenta e variabile
                          await new Promise(r => setTimeout(r, speed + Math.random() * 40));
                      }
                  } else if (node.nodeType === Node.ELEMENT_NODE) {
                      const newEl = document.createElement(node.tagName);
                      Array.from(node.attributes).forEach(attr => newEl.setAttribute(attr.name, attr.value));
-                     
                      cursor.remove();
                      parent.appendChild(newEl);
                      newEl.appendChild(cursor); 
-                     
-                     for (let child of node.childNodes) {
-                         await typeNode(child, newEl);
-                     }
+                     for (let child of node.childNodes) { await typeNode(child, newEl); }
                  }
              };
 
              const tempDiv = document.createElement('div');
              tempDiv.innerHTML = htmlContent;
-
-             for (let child of tempDiv.childNodes) {
-                 await typeNode(child, element);
-             }
+             for (let child of tempDiv.childNodes) { await typeNode(child, element); }
           };
 
-          // --- AVVIO TERMINALE ---
           const profileText = document.querySelector('.profile-text');
-          
           if(profileText) {
              const originalContent = profileText.innerHTML.trim();
              profileText.innerHTML = '';
-             
-             // PROMPT MAC STYLE
              const promptDiv = document.createElement('div');
              promptDiv.className = 'terminal-prompt';
              promptDiv.innerHTML = '<span style="color: #4ade80; font-weight: bold;">gligetta@Gabriele-Ligetta</span> <span style="color: #38bdf8; font-weight: bold;">~</span> <span style="color: #9ca3af;">%</span> cat profile.txt';
              profileText.appendChild(promptDiv);
-             
              const contentDiv = document.createElement('div');
              profileText.appendChild(contentDiv);
-
              setTimeout(() => {
                  profileText.classList.add('terminal-active'); 
-                 if(originalContent) {
-                    typeWriterHTML(contentDiv, originalContent, 40); 
-                 }
+                 if(originalContent) typeWriterHTML(contentDiv, originalContent, 40); 
              }, 100);
           }
           
-          // --- EFFETTI HACKER (Matrix + Glitch) CORRETTI ---
-          
-          // Usiamo un set di caratteri più "stretti" per evitare che la riga esploda in larghezza
+          // --- GLITCH GLOBALE ---
           const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$*&"; 
+          const glitchIcons = ["bi-bug-fill", "bi-exclamation-triangle-fill", "bi-lightning-fill", "bi-terminal-fill", "bi-code-slash", "bi-cpu-fill", "bi-wifi-off", "bi-qr-code", "bi-radioactive", "bi-incognito"];
+          const glitchFlags = ["🏴‍☠️", "👾", "💀", "🚫", "⚠️", "🚩", "👁️‍🗨️"];
 
+          // 1. Trova Target VELOCI
+          const getAllFastTargets = () => {
+              const targets = [];
+              const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+              let node;
+              while(node = walker.nextNode()) {
+                  if(node.nodeValue.trim().length > 0) {
+                      const parent = node.parentNode;
+                      if(parent.tagName !== 'SCRIPT' && parent.tagName !== 'STYLE' && !parent.closest('.terminal-active') && !parent.classList.contains('icon-language')) {
+                           targets.push({ type: 'text', item: node });
+                      }
+                  }
+              }
+              const icons = document.querySelectorAll('.bi');
+              icons.forEach(icon => { targets.push({ type: 'icon', item: icon }); });
+              const flags = document.querySelectorAll('.icon-language');
+              flags.forEach(flag => { targets.push({ type: 'flag', item: flag }); });
+              return targets;
+          };
+
+          // 2. Loop Glitch VELOCE
+          const startGlitchLoop = () => {
+               const loopDelay = Math.floor(Math.random() * 1000) + 500;
+               setTimeout(() => {
+                   const targets = getAllFastTargets();
+                   if(targets.length === 0) { startGlitchLoop(); return; }
+                   const numGlitches = Math.floor(Math.random() * 41) + 10;
+                   for(let i=0; i<numGlitches; i++) {
+                       const targetObj = targets[Math.floor(Math.random() * targets.length)];
+                       if(targetObj.type === 'text') {
+                           const node = targetObj.item;
+                           if(!node._original) { node._original = node.nodeValue; node._activeGlitches = new Map(); }
+                           const charIndex = Math.floor(Math.random() * node._original.length);
+                           if(node._original[charIndex] === ' ') continue;
+                           const glitchChar = chars[Math.floor(Math.random() * chars.length)];
+                           node._activeGlitches.set(charIndex, glitchChar);
+                           renderTextNode(node);
+                           setTimeout(() => { node._activeGlitches.delete(charIndex); renderTextNode(node); }, 50 + Math.random() * 150);
+                       }
+                       else if(targetObj.type === 'icon') {
+                           const iconEl = targetObj.item;
+                           if(!iconEl._originalClass) iconEl._originalClass = iconEl.className;
+                           const randomIcon = glitchIcons[Math.floor(Math.random() * glitchIcons.length)];
+                           iconEl.className = \`bi \${randomIcon} \${iconEl.classList.contains('icon-save') ? 'icon-save' : ''}\`;
+                           iconEl.style.color = (Math.random() > 0.5) ? '#ef4444' : '#22c55e';
+                           setTimeout(() => { iconEl.className = iconEl._originalClass; iconEl.style.color = 'white'; }, 100 + Math.random() * 200);
+                       }
+                       else if(targetObj.type === 'flag') {
+                           const flagEl = targetObj.item;
+                           if(!flagEl._originalContent) flagEl._originalContent = flagEl.innerText;
+                           flagEl.innerText = glitchFlags[Math.floor(Math.random() * glitchFlags.length)];
+                           setTimeout(() => { flagEl.innerText = flagEl._originalContent; }, 150 + Math.random() * 200);
+                       }
+                   }
+                   startGlitchLoop();
+               }, loopDelay);
+          };
+
+          const renderTextNode = (node) => {
+              if(!node._original) return;
+              const charArray = node._original.split('');
+              node._activeGlitches.forEach((char, index) => { if(charArray[index]) charArray[index] = char; });
+              node.nodeValue = charArray.join('');
+          };
+
+          // 3. Loop Glitch LENTO (FOTO CASUALE)
+          // 1-2 volte ogni 60 secondi (intervallo tra 30s e 60s)
+          const startPhotoGlitchLoop = () => {
+              // Tempo casuale tra 30.000ms (30s) e 60.000ms (60s)
+              const photoDelay = Math.floor(Math.random() * 30000) + 30000;
+              
+              setTimeout(() => {
+                  const photoEl = document.querySelector('.image-container');
+                  if(photoEl) {
+                      // Scegliamo il tipo di glitch a caso:
+                      // 0: Shake (Scossa)
+                      // 1: Invert (Colori)
+                      // 2: Entrambi
+                      const effectType = Math.floor(Math.random() * 3);
+                      
+                      // Applica classi in base al caso
+                      if (effectType === 0 || effectType === 2) {
+                          photoEl.classList.add('glitch-effect-shake');
+                      }
+                      if (effectType === 1 || effectType === 2) {
+                          photoEl.classList.add('glitch-effect-invert');
+                      }
+                      
+                      // Rimuovi tutto dopo un tempo brevissimo (200-300ms)
+                      setTimeout(() => {
+                          photoEl.classList.remove('glitch-effect-shake', 'glitch-effect-invert');
+                      }, 200 + Math.random() * 100); 
+                  }
+                  
+                  // Riavvia il loop
+                  startPhotoGlitchLoop();
+                  
+              }, photoDelay);
+          };
+
+          // AVVIO
+          startGlitchLoop();       
+          startPhotoGlitchLoop();
+
+          // --- HOVER MATRIX (Invariato) ---
           const runMatrixDecode = (element) => { 
             if (element.classList.contains('is-decoding')) return;
             let iteration = 0;
             const originalText = element.dataset.value; 
             if(!originalText) return; 
-            
             element.classList.add('is-decoding');
             clearInterval(element.decodeInterval);
-            
             element.decodeInterval = setInterval(() => {
               element.innerText = originalText.split("").map((letter, index) => {
-                  // SE È UNO SPAZIO, RESTA UNO SPAZIO (Mantiene la formattazione e gli a-capo)
                   if (originalText[index] === ' ') return ' ';
-                  
-                  // Se l'iterazione ha superato l'indice, mostra la lettera originale
                   if(index < iteration) return originalText[index];
-                  
-                  // Altrimenti mostra un carattere random
                   return chars[Math.floor(Math.random() * chars.length)];
               }).join("");
-              
               if(iteration >= originalText.length) { 
                 clearInterval(element.decodeInterval);
                 element.classList.remove('is-decoding');
               }
-              
-              // Decodifica più veloce
               iteration += 1 / 2; 
             }, 30);
           };
-
-          const startRandomGlitch = (element) => { 
-              // Glitch meno frequenti (tra 2s e 6s)
-              const randomDelay = Math.floor(Math.random() * 4000) + 2000;
-              
-              setInterval(() => {
-                 if(element.classList.contains('is-decoding') || element.matches(':hover')) return;
-                 
-                 const originalText = element.dataset.value;
-                 if(!originalText) return;
-                 
-                 // Scegli un indice a caso
-                 const charIndex = Math.floor(Math.random() * originalText.length);
-                 
-                 // IMPORTANTE: Se capita su uno spazio, non fare nulla (non glitchare gli spazi)
-                 if(originalText[charIndex] === ' ') return;
-                 
-                 // Crea la stringa corrotta
-                 const glitchChar = chars[Math.floor(Math.random() * chars.length)];
-                 const arr = originalText.split('');
-                 arr[charIndex] = glitchChar;
-                 element.innerText = arr.join('');
-                 
-                 // Ripristina velocemente
-                 setTimeout(() => {
-                     if(!element.classList.contains('is-decoding')) element.innerText = originalText;
-                 }, 50 + Math.random() * 100);
-                 
-              }, randomDelay);
-          };
-
-          // Inizializzazione
           const hackers = document.querySelectorAll(".hacker-text");
           hackers.forEach(hacker => {
             hacker.dataset.value = hacker.innerText; 
             hacker.onmouseenter = event => runMatrixDecode(event.target);
-            startRandomGlitch(hacker);
           });
-          
-          // Esegui sui titoli principali
           const titleRight = document.getElementById('nameTitleRight');
           if(titleRight) runMatrixDecode(titleRight);
           const titleLeft = document.getElementById('nameTitleLeft');
           if(titleLeft) runMatrixDecode(titleLeft);
-          
         });
       </script>`
     );

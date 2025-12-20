@@ -679,3 +679,24 @@ p, .job-card ul li, .bottom-ul li {
         page-break-inside: avoid;
     }
 }
+
+/* --- FOTO PROFILO: VIDEO SIGNAL GLITCH (Effetti Separati) --- */
+
+/* EFFETTO 1: SCOSSA (Shake) */
+.glitch-effect-shake {
+    animation: video-shake 0.2s cubic-bezier(.36,.07,.19,.97) both infinite;
+}
+
+/* EFFETTO 2: INVERSIONE COLORI (Invert) */
+.glitch-effect-invert img {
+    filter: invert(1) hue-rotate(180deg) contrast(1.5);
+    opacity: 0.8;
+}
+
+/* Keyframes per lo scossone */
+@keyframes video-shake {
+  10%, 90% { transform: translate3d(-3px, 2px, 0); }
+  20%, 80% { transform: translate3d(4px, -3px, 0); }
+  30%, 50%, 70% { transform: translate3d(-6px, 4px, 0); }
+  40%, 60% { transform: translate3d(6px, -5px, 0); }
+}
