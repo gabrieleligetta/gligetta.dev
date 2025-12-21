@@ -42,14 +42,10 @@ export class AppService {
         await page.goto(url, { waitUntil: 'networkidle0' });
 
         const fileName = `CV_Ligetta_${lang}.pdf`;
-        // FIX: Salviamo nella sottocartella 'pdfs' per coerenza con lo script di deploy
-        const outputPath = path.join(
-          __dirname,
-          '..',
-          'public',
-          'pdfs',
-          fileName,
-        );
+        
+        // FIX: Usiamo process.cwd() per puntare alla root del progetto in modo affidabile
+        // Questo evita problemi quando il codice gira dentro 'dist/'
+        const outputPath = path.join(process.cwd(), 'public', 'pdfs', fileName);
 
         await page.pdf({
           path: outputPath,

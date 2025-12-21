@@ -58,58 +58,67 @@ jobs:
           echo "🔄 Restarting PM2..."
           pm2 restart all
 
-          # --- 5. GENERAZIONE PDF (STRATEGIA OTTIMIZZATA) ---
-          echo "🧹 Pulizia vecchi PDF..."
+          # --- 5. GENERAZIONE PDF (LOOP UNIFICATO) ---
+          echo "🧹 Pulizia vecchi PDF per garantire rigenerazione..."
           rm -f /var/www/gligetta.dev/public/pdfs/CV_Ligetta_*.pdf
 
+          echo "⏳ Inizio Ciclo Continuo: Trigger + Verifica..."
+          
+          # Rilevamento Porta dinamico dal file .env
           PORT=3000
           if [ -f .env ]; then
              ENV_PORT=$(grep "^PORT=" .env | cut -d '=' -f2)
              if [ ! -z "$ENV_PORT" ]; then PORT=$ENV_PORT; fi
           fi
+          echo "🎯 Target Porta: $PORT"
 
-          # STEP A: Aspetta che il server sia online (Polling leggero)
-          echo "⏳ Aspetto che il server risponda su porta $PORT..."
-          for i in {1..15}; do
-            if curl -s http://127.0.0.1:$PORT > /dev/null; then
-              echo "✅ Server online!"
-              break
+          # Impostiamo un limite alto (es. 30 tentativi x 10s = ~5 minuti di tentativi attivi)
+          MAX_LOOPS=30
+          LOOP=1
+          SUCCESS=false
+
+          while [ $LOOP -le $MAX_LOOPS ]; do
+            echo "🔄 [Tentativo $LOOP/$MAX_LOOPS] Richiesta a 127.0.0.1:$PORT..."
+            
+            # 1. TRIGGER
+            # Proviamo a generare. Ignoriamo l'errore di curl qui (|| true),
+            # perché il vero test è se i file vengono creati.
+            curl -f -s --connect-timeout 5 --max-time 120 http://127.0.0.1:$PORT/internal/generate-pdf > /dev/null || true
+            
+            # 2. VERIFICA
+            FILES_OK=true
+            PDF_DIR="/var/www/gligetta.dev/public/pdfs"
+            MIN_SIZE=10000
+            
+            for LANG in it en; do
+                FILE="$PDF_DIR/CV_Ligetta_$LANG.pdf"
+                if [ ! -f "$FILE" ]; then
+                   echo "   ❌ Mancante: $FILE"
+                   FILES_OK=false
+                else
+                   SIZE=$(stat -c%s "$FILE")
+                   if [ "$SIZE" -lt "$MIN_SIZE" ]; then
+                      echo "   ⚠️  Corrotto ($SIZE bytes): $FILE"
+                      FILES_OK=false
+                   else
+                      echo "   ✅ OK: $FILE ($SIZE bytes)"
+                   fi
+                fi
+            done
+
+            if [ "$FILES_OK" = true ]; then
+               echo "🎉 Successo! Tutti i PDF sono pronti e validi."
+               SUCCESS=true
+               break
             fi
-            echo "   ...ancora offline (tentativo $i/15)..."
-            sleep 5
-          done
 
-          # STEP B: Lancia il trigger di rigenerazione (UNA SOLA VOLTA)
-          echo "🖨️  Lancio comando di rigenerazione PDF..."
-          # Lanciamo il trigger. Usiamo un timeout lungo perché Puppeteer è lento.
-          if ! curl -f -s --max-time 180 http://127.0.0.1:$PORT/internal/generate-pdf; then
-            echo "⚠️  Il trigger ha risposto con errore o timeout, ma verifico comunque il disco..."
-          fi
-
-          # STEP C: Verifica finale dell'integrità dei file
-          echo "🔍 Verifica integrità file su disco..."
-          PDF_DIR="/var/www/gligetta.dev/public/pdfs"
-          MIN_SIZE=10000
-          SUCCESS=true
-
-          for LANG in it en; do
-              FILE="$PDF_DIR/CV_Ligetta_$LANG.pdf"
-              if [ ! -f "$FILE" ]; then
-                 echo "❌ ERRORE: $FILE non è stato creato."
-                 SUCCESS=false
-              else
-                 SIZE=$(stat -c%s "$FILE")
-                 if [ "$SIZE" -lt "$MIN_SIZE" ]; then
-                    echo "❌ ERRORE: $FILE è corrotto o troppo piccolo ($SIZE bytes)."
-                    SUCCESS=false
-                 else
-                    echo "✅ OK: $FILE ($SIZE bytes)"
-                 fi
-              fi
+            echo "⚠️  Verifica fallita. Attendo 10s e riprovo..."
+            sleep 10
+            LOOP=$((LOOP+1))
           done
 
           if [ "$SUCCESS" = false ]; then
-             echo "🔥 ERRORE CRITICO: Generazione PDF fallita."
+             echo "🔥 ERRORE CRITICO: Impossibile generare i PDF dopo $MAX_LOOPS tentativi."
              exit 1
           fi
           
