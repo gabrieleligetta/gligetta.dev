@@ -58,8 +58,11 @@ jobs:
           echo "🔄 Restarting PM2..."
           pm2 restart all
 
-          # --- 5. GENERAZIONE PDF INTELLIGENTE ---
-          echo "⏳ Inizio polling del server per generazione PDF..."
+          # --- 5. GENERAZIONE PDF (LOOP UNIFICATO) ---
+          echo "🧹 Pulizia vecchi PDF per garantire rigenerazione..."
+          rm -f /var/www/gligetta.dev/public/pdfs/CV_Ligetta_*.pdf
+
+          echo "⏳ Inizio Ciclo Continuo: Trigger + Verifica..."
           
           # Rilevamento Porta dinamico dal file .env
           PORT=3000
@@ -69,54 +72,54 @@ jobs:
           fi
           echo "🎯 Target Porta: $PORT"
 
-          MAX_RETRIES=10
-          RETRY_DELAY=10
-          ATTEMPT=1
-          TRIGGER_SUCCESS=false
+          # Impostiamo un limite alto (es. 30 tentativi x 10s = ~5 minuti di tentativi attivi)
+          MAX_LOOPS=30
+          LOOP=1
+          SUCCESS=false
 
-          # CICLO DI ATTESA ATTIVA (Ping del server)
-          while [ $ATTEMPT -le $MAX_RETRIES ]; do
-            echo "📡 Tentativo $ATTEMPT/$MAX_RETRIES: Contatto 127.0.0.1:$PORT..."
+          while [ $LOOP -le $MAX_LOOPS ]; do
+            echo "🔄 [Tentativo $LOOP/$MAX_LOOPS] Richiesta a 127.0.0.1:$PORT..."
             
-            # Curl intelligente:
-            # --connect-timeout 5: Se il server è spento, fallisce subito
-            # --max-time 120: Se il server lavora (genera PDF), aspetta fino a 2 min
-            if curl -f -s --connect-timeout 5 --max-time 120 http://127.0.0.1:$PORT/internal/generate-pdf > /dev/null; then
-               echo "✅ Server Raggiunto! Risposta: 200 OK."
-               TRIGGER_SUCCESS=true
+            # 1. TRIGGER
+            # Proviamo a generare. Ignoriamo l'errore di curl qui (|| true),
+            # perché il vero test è se i file vengono creati.
+            curl -f -s --connect-timeout 5 --max-time 120 http://127.0.0.1:$PORT/internal/generate-pdf > /dev/null || true
+            
+            # 2. VERIFICA
+            FILES_OK=true
+            PDF_DIR="/var/www/gligetta.dev/public/pdfs"
+            MIN_SIZE=10000
+            
+            for LANG in it en; do
+                FILE="$PDF_DIR/CV_Ligetta_$LANG.pdf"
+                if [ ! -f "$FILE" ]; then
+                   echo "   ❌ Mancante: $FILE"
+                   FILES_OK=false
+                else
+                   SIZE=$(stat -c%s "$FILE")
+                   if [ "$SIZE" -lt "$MIN_SIZE" ]; then
+                      echo "   ⚠️  Corrotto ($SIZE bytes): $FILE"
+                      FILES_OK=false
+                   else
+                      echo "   ✅ OK: $FILE ($SIZE bytes)"
+                   fi
+                fi
+            done
+
+            if [ "$FILES_OK" = true ]; then
+               echo "🎉 Successo! Tutti i PDF sono pronti e validi."
+               SUCCESS=true
                break
-            else
-               echo "⚠️  Server non pronto o errore. Attendo ${RETRY_DELAY}s..."
-               sleep $RETRY_DELAY
             fi
-            
-            ATTEMPT=$((ATTEMPT+1))
+
+            echo "⚠️  Verifica fallita. Attendo 10s e riprovo..."
+            sleep 10
+            LOOP=$((LOOP+1))
           done
 
-          if [ "$TRIGGER_SUCCESS" = false ]; then
-             echo "🔥 ERRORE CRITICO: Il server non è partito o non ha generato i PDF in tempo."
+          if [ "$SUCCESS" = false ]; then
+             echo "🔥 ERRORE CRITICO: Impossibile generare i PDF dopo $MAX_LOOPS tentativi."
              exit 1
           fi
-
-          # --- 6. VERIFICA FISICA FILE (Ultima sicurezza) ---
-          echo "🔍 Verifica finale integrità file su disco..."
-          PDF_DIR="/var/www/gligetta.dev/public/pdfs"
-          MIN_SIZE=10000 # 10KB (Un PDF vuoto/corrotto è < 1KB)
-          
-          for LANG in it en; do
-              FILE="$PDF_DIR/CV_Ligetta_$LANG.pdf"
-              if [ ! -f "$FILE" ]; then
-                 echo "❌ Mancante: $FILE"
-                 exit 1
-              else
-                 SIZE=$(stat -c%s "$FILE")
-                 if [ "$SIZE" -lt "$MIN_SIZE" ]; then
-                    echo "⚠️  File corrotto ($SIZE bytes): $FILE"
-                    exit 1
-                 else
-                    echo "✅ OK: $FILE ($SIZE bytes)"
-                 fi
-              fi
-          done
           
           echo "🎉 Deploy Completato con Successo!"
