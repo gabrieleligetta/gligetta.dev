@@ -6,8 +6,9 @@
   "click_to_image": "clicca per vedere l'immagine",
   "mail": "gabligetta@gmail.com",
   "prof_profile": "PROFILO PROFESSIONALE",
+  "work_projects": "PROGETTI LAVORATIVI",
   "personal_experiences": "PROGETTI PERSONALI",
-  "prof_profile_content": "Attivamente alla ricerca di progetti interessanti nel mondo delle applicazioni <b>Serverless</b> o <b>JS</b>. Lavoro principalmente con <b>JavaScript</b> ma ho anche conoscenza di <b>PHP</b>, <b>Java</b>. Attualmente lavoro ad un progetto <b>Nest.JS</b> che prevede la comunicazione tra dispositivi mobile e sistemi BE. Sono una persona fortemente <b>motivata</b> al lavoro e disponibile all'<b>apprendimento</b>. Sono inoltre <b>preciso</b>, <b>affidabile</b>, <b>educato</b> e <b>autonomo</b> nella realizzazione degli obiettivi affidati.",
+  "prof_profile_content": "Backend developer focalizzato su <b>Node.js</b> e <b>TypeScript</b>, con esperienza su architetture <b>serverless</b>, microservizi e integrazioni tra sistemi. Lavoro soprattutto su API, code di elaborazione, servizi distribuiti e flussi dati, con esperienza anche su <b>AWS</b>, <b>Python</b> e stack enterprise orientati all'integrazione.",
   "skills_title": "CAPACITÀ E COMPETENZE",
   "work_experiences": "ESPERIENZE LAVORATIVE E PROFESSIONALI",
   "school_experiences": "ISTRUZIONE E FORMAZIONE",
@@ -16,18 +17,13 @@
   "school_2": "Diploma di maturità scientifica: Scientifico Istituto Istruzione Superiore Q.Ennio",
   "school_2_dates": "Gallipoli, 09/2012",
   "notomia": {
-    "experience": "<b>Web Developer</b> Notomia - Milano, MI",
+    "experience": "<b>Backend Developer</b> Notomia - Milano, MI",
     "dates": "01/2022 - ad oggi",
     "skills": {
-      "one": "Sviluppo e mantenimento dell' infrastruttura di Backend di progetti Serverless.",
-      "two": "Utilizzo dei servizi di amazon AWS.",
-      "three": "Utilizzo delle funzioni lambda (NodeJS) e di graphQL per la creazione di API.",
-      "four": "Gestione delle istanze di OpenSearch per l'indicizzazione e la ricerca dei contenuti del Database",
-      "five": "Utilizzo di Database NoSql (DynamoDB)",
-      "six": "Utilizzo di istanze ECS per la gestione di operazioni di calcolo asincrone sulla base dati.",
-      "seven": "Sviluppo e mantenimento di strutture a microservizi su framework Nest.JS.",
-      "eight": "Utilizzo di kafka per la comunicazione tra i diversi microservizi",
-      "nine": "Utilizzo di Bull e Redis per la gestione delle code di estrazione su base dati noSQL (mongoDB)"
+      "one": "Sviluppo e mantenimento di backend Node.js e TypeScript per progetti serverless e architetture a microservizi.",
+      "two": "Progettazione di API e integrazioni applicative con Lambda AWS, GraphQL e servizi NestJS.",
+      "three": "Utilizzo di DynamoDB, MongoDB ed ECS per workflow asincroni, persistenza dati e processi di elaborazione.",
+      "four": "Gestione della comunicazione tra servizi tramite Kafka e delle code applicative con Bull e Redis."
     }
   },
   "nextre": {
@@ -55,10 +51,47 @@
     "experience": "<b><a href='https://github.com/gabrieleligetta/OneSpellPerRound' target='_blank'>OneSpellPerRound</a></b> Telegram <a href='https://t.me/OneSpellPerRoundbot' target='_blank'>Bot</a>",
     "dates": "04/2021 - presente",
     "skills": {
-      "one": "Utilizzo di node.js e della libreria Telegraf",
-      "two": "Creazione di pg per Dungeon and Dragons in tre modalità: random, ottimizzata, standard",
-      "three": "Integrazione con API ChatGPT per creazione quotidiana racconti fantasy interattivi con protagonista <a href='/marta' target='_blank'>Marta</a> La Papera col cappello da strega",
-      "four": "In futuro è prevista possibilità di creare propri personaggio da portare nei racconti, con sistema di exp e loot (stile RPG)"
+      "one": "Sviluppo di un bot Telegram in Node.js con Telegraf e persistenza su MongoDB.",
+      "two": "Generazione automatica di personaggi e contenuti di supporto per campagne Dungeon and Dragons.",
+      "three": "Integrazione con OpenAI per avventure testuali interattive e racconti fantasy con protagonista <a href='/marta' target='_blank'>Marta</a>.",
+      "four": "Gestione di sessioni, broadcast e meccaniche RPG leggere come progressione, loot e scene guidate."
+    }
+  },
+  "lestapenna": {
+    "experience": "<b><a href='https://github.com/gabrieleligetta/lestapenna' target='_blank'>Lestapenna</a></b> bot Discord per GDR",
+    "dates": "2025 - presente",
+    "skills": {
+      "one": "Sviluppo di un bot Discord per registrare, trascrivere e riassumere sessioni di gioco di ruolo.",
+      "two": "Pipeline backend in TypeScript per acquisizione audio, mixing, code BullMQ, persistenza SQLite e backup cloud.",
+      "three": "Generazione di riassunti narrativi multi-stile, memoria di campagna e Q&amp;A contestuale tramite integrazioni LLM.",
+      "four": "Gestione strutturata di lore, NPC, luoghi, timeline ed eventi con strumenti di recupero, riconciliazione e rielaborazione storica."
+    }
+  },
+  "falken": {
+    "experience": "<b>Falken</b> piattaforma backend",
+    "dates": "2025 - presente",
+    "skills": {
+      "one": "Sviluppo backend NestJS per piattaforma operativa con autenticazione, workflow approvativi, dashboard ed export.",
+      "two": "Integrazione di processi asincroni e servizi esterni con PostgreSQL, RabbitMQ, storage cloud, notifiche email e firme elettroniche.",
+      "three": "Realizzazione di API e servizi per affiliati, richieste, contratti, team, sales e reporting."
+    }
+  },
+  "legalAi": {
+    "experience": "<b>Legal AI</b> Q&amp;A documentale",
+    "dates": "2025 - presente",
+    "skills": {
+      "one": "Sviluppo di una piattaforma AI per interrogare documenti legali a partire da PDF.",
+      "two": "Utilizzo di FastAPI, Qdrant e modelli LLM per preprocessing, selezione pagine rilevanti, retrieval e answer generation.",
+      "three": "Gestione del flusso documentale dal caricamento all'estrazione di riferimenti normativi nella risposta finale."
+    }
+  },
+  "zegna": {
+    "experience": "<b>Zegna</b> integrazioni CRM e clienteling",
+    "dates": "2024 - presente",
+    "skills": {
+      "one": "Sviluppo backend su microservizi AdonisJS per autenticazione, API gateway e integrazioni con CRM e sistemi prodotto.",
+      "two": "Implementazione di funzionalit\u00e0 per appuntamenti, gestione token, customer reallocation, note CRM e nuovi campi cliente.",
+      "three": "Interventi su compliance e affidabilit\u00e0: redazione PII nei log, supporto multi-timezone, retry transazionali e ottimizzazione indici token."
     }
   },
   "tradingBot": {
@@ -70,10 +103,10 @@
     }
   },
   "gligetta": {
-    "experience": "<b><a href='https://github.com/gabrieleligetta/gligetta.dev' target='_blank'>gligetta.dev</a></b> hosted cv",
+    "experience": "<b><a href='https://github.com/gabrieleligetta/gligetta.dev' target='_blank'>gligetta.dev</a></b> CV personale",
     "dates": "02/2023 - presente",
     "skills": {
-      "one": "Utilizzo di nest.js, hosting di cv responsive e multilingua, con possibilità di salvataggio in pdf"
+      "one": "CV personale sviluppato con NestJS, supporto multilingua e generazione PDF tramite Puppeteer."
     }
   },
   "privacy_footer": "Autorizzo il trattamento dei dati personali contenuti nel mio CV ex art. 13 del decreto legislativo 196/2003 e art. 13 del regolamento UE 2016/679 sulla protezione dei singoli cittadini in merito al trattamento dei dati personali"

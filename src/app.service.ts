@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import * as fs from 'fs';
 import { I18nContext } from 'nestjs-i18n';
 import * as puppeteer from 'puppeteer';
 import * as path from 'path';
@@ -7,11 +8,14 @@ import * as path from 'path';
 export class AppService {
   currentLanguage = 'it';
 
-  async generateStaticPDFs() {
-    console.log('Starting PDF generation...');
-    const browser = await puppeteer.launch({
+  private resolvePuppeteerLaunchOptions(): Parameters<
+    typeof puppeteer.launch
+  >[0] {
+    const configuredPath =
+      process.env.PUPPETEER_EXECUTABLE_PATH || '/usr/bin/google-chrome-stable';
+
+    const launchOptions: Parameters<typeof puppeteer.launch>[0] = {
       headless: true,
-      executablePath: '/usr/bin/google-chrome-stable',
       args: [
         '--no-sandbox',
         '--disable-setuid-sandbox',
@@ -20,7 +24,33 @@ export class AppService {
         '--no-first-run',
         '--no-zygote',
       ],
-    });
+    };
+
+    if (configuredPath && fs.existsSync(configuredPath)) {
+      launchOptions.executablePath = configuredPath;
+    }
+
+    return launchOptions;
+  }
+
+  private async writePdfCopies(fileName: string, pdfBuffer: Buffer) {
+    const outputPaths = [
+      path.join(process.cwd(), 'public', fileName),
+      path.join(process.cwd(), 'public', 'pdfs', fileName),
+    ];
+
+    for (const outputPath of outputPaths) {
+      await fs.promises.mkdir(path.dirname(outputPath), { recursive: true });
+      await fs.promises.writeFile(outputPath, pdfBuffer);
+      console.log(`Saved: ${outputPath}`);
+    }
+  }
+
+  async generateStaticPDFs(baseUrl?: string) {
+    console.log('Starting PDF generation...');
+    const browser = await puppeteer.launch(
+      this.resolvePuppeteerLaunchOptions(),
+    );
 
     try {
       const page = await browser.newPage();
@@ -33,28 +63,23 @@ export class AppService {
       const langs = ['it', 'en'];
       // Usiamo la porta dall'ambiente o fallback a 3000
       const port = process.env.PORT || 3000;
-      const baseUrl = `http://127.0.0.1:${port}`;
+      const resolvedBaseUrl = baseUrl || `http://127.0.0.1:${port}`;
 
       for (const lang of langs) {
-        const url = `${baseUrl}/print-view?lang=${lang}&pdf=true`;
+        const url = `${resolvedBaseUrl}/print-view?lang=${lang}&pdf=true`;
         console.log(`Generating PDF for ${lang} from ${url}`);
 
         await page.goto(url, { waitUntil: 'networkidle0' });
 
         const fileName = `CV_Ligetta_${lang}.pdf`;
-        
-        // FIX: Usiamo process.cwd() per puntare alla root del progetto in modo affidabile
-        // Questo evita problemi quando il codice gira dentro 'dist/'
-        const outputPath = path.join(process.cwd(), 'public', 'pdfs', fileName);
-
-        await page.pdf({
-          path: outputPath,
+        const pdfBuffer = await page.pdf({
           format: 'A4',
           printBackground: true,
           scale: 0.8,
           margin: { top: '0', bottom: '0', left: '0', right: '0' },
         });
-        console.log(`Saved: ${outputPath}`);
+
+        await this.writePdfCopies(fileName, pdfBuffer);
       }
     } finally {
       await browser.close();
@@ -211,7 +236,7 @@ export class AppService {
             <main class="print-main">
                 <div class="cv-header">
                     <h1 class="cv-name">Gabriele Ligetta</h1>
-                    <div class="cv-role">Full Stack Developer</div>
+                    <div class="cv-role">Backend Developer</div>
                 </div>
 
                 ${rightColumn}
@@ -533,12 +558,9 @@ export class AppService {
                 <span class="job-meta">${i18n.t(this.currentLanguage + '.notomia.dates')}</span>
                 <ul class="notomia-ul greenmarkers">
                     <li><p>${i18n.t(this.currentLanguage + '.notomia.skills.one')}</p></li>
+                    <li><p>${i18n.t(this.currentLanguage + '.notomia.skills.two')}</p></li>
                     <li><p>${i18n.t(this.currentLanguage + '.notomia.skills.three')}</p></li>
-                    <li><p>${i18n.t(this.currentLanguage + '.notomia.skills.five')}</p></li>
-                    <li><p>${i18n.t(this.currentLanguage + '.notomia.skills.six')}</p></li>
-                    <li><p>${i18n.t(this.currentLanguage + '.notomia.skills.seven')}</p></li>
-                    <li><p>${i18n.t(this.currentLanguage + '.notomia.skills.eight')}</p></li>
-                    <li><p>${i18n.t(this.currentLanguage + '.notomia.skills.nine')}</p></li>
+                    <li><p>${i18n.t(this.currentLanguage + '.notomia.skills.four')}</p></li>
                 </ul>
             </div>
 
@@ -561,8 +583,51 @@ export class AppService {
                 </ul>
             </div>
 
+            <h2 class="section-title slateg blackmarkers mt-5 hacker-text text-center text-md-start"><span>${i18n.t(this.currentLanguage + '.work_projects')}</span></h2>
+
+            <div class="job-card">
+                <h3><span class="hacker-text">${i18n.t(this.currentLanguage + '.falken.experience')}</span></h3>
+                <span class="job-meta">${i18n.t(this.currentLanguage + '.falken.dates')}</span>
+                <ul class="notomia-ul greenmarkers">
+                    <li><p>${i18n.t(this.currentLanguage + '.falken.skills.one')}</p></li>
+                    <li><p>${i18n.t(this.currentLanguage + '.falken.skills.two')}</p></li>
+                    <li><p>${i18n.t(this.currentLanguage + '.falken.skills.three')}</p></li>
+                </ul>
+            </div>
+
+            <div class="job-card">
+                <h3><span class="hacker-text">${i18n.t(this.currentLanguage + '.legalAi.experience')}</span></h3>
+                <span class="job-meta">${i18n.t(this.currentLanguage + '.legalAi.dates')}</span>
+                <ul class="notomia-ul greenmarkers">
+                    <li><p>${i18n.t(this.currentLanguage + '.legalAi.skills.one')}</p></li>
+                    <li><p>${i18n.t(this.currentLanguage + '.legalAi.skills.two')}</p></li>
+                    <li><p>${i18n.t(this.currentLanguage + '.legalAi.skills.three')}</p></li>
+                </ul>
+            </div>
+
+            <div class="job-card">
+                <h3><span class="hacker-text">${i18n.t(this.currentLanguage + '.zegna.experience')}</span></h3>
+                <span class="job-meta">${i18n.t(this.currentLanguage + '.zegna.dates')}</span>
+                <ul class="notomia-ul greenmarkers">
+                    <li><p>${i18n.t(this.currentLanguage + '.zegna.skills.one')}</p></li>
+                    <li><p>${i18n.t(this.currentLanguage + '.zegna.skills.two')}</p></li>
+                    <li><p>${i18n.t(this.currentLanguage + '.zegna.skills.three')}</p></li>
+                </ul>
+            </div>
+
             <h2 class="section-title slateg blackmarkers mt-5 hacker-text text-center text-md-start"><span>${i18n.t(this.currentLanguage + '.personal_experiences')}</span></h2>
             
+            <div class="job-card">
+                <h3><span class="hacker-text">${i18n.t(this.currentLanguage + '.lestapenna.experience')}</span></h3>
+                <span class="job-meta">${i18n.t(this.currentLanguage + '.lestapenna.dates')}</span>
+                <ul class="notomia-ul greenmarkers">
+                    <li><p>${i18n.t(this.currentLanguage + '.lestapenna.skills.one')}</p></li>
+                    <li><p>${i18n.t(this.currentLanguage + '.lestapenna.skills.two')}</p></li>
+                    <li><p>${i18n.t(this.currentLanguage + '.lestapenna.skills.three')}</p></li>
+                    <li><p>${i18n.t(this.currentLanguage + '.lestapenna.skills.four')}</p></li>
+                </ul>
+            </div>
+
             <div class="job-card">
                 <h3><span class="hacker-text">${i18n.t(this.currentLanguage + '.oneSpellPerRound.experience')}</span></h3>
                 <span class="job-meta">${i18n.t(this.currentLanguage + '.oneSpellPerRound.dates')}</span>
