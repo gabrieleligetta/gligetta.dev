@@ -5,8 +5,13 @@ on:
     branches:
       - master
 
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
 jobs:
-  test:
+  # La VM ha 1 GB di RAM: build e PDF si fanno qui, lei riceve solo i file pronti.
+  deploy:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
@@ -15,53 +20,62 @@ jobs:
       - run: yarn install --frozen-lockfile
       - run: yarn lint
       - run: yarn test
+      - run: yarn generate:pdf
+      - name: Prepara il pacchetto
+        run: |
+          for l in it en; do [ "$(stat -c%s "public/CV_Ligetta_$l.pdf")" -gt 10000 ]; done
+          yarn install --frozen-lockfile --production --ignore-scripts
+          tar czf release.tgz dist public node_modules
+      - uses: appleboy/scp-action@v1
+        with:
+          host: ${{ secrets.GCP_HOST }}
+          username: ${{ secrets.GCP_USERNAME }}
+          key: ${{ secrets.GCP_SSH_KEY }}
+          source: release.tgz
+          target: ~/gligetta.dev-release
+          overwrite: true
+      - uses: appleboy/ssh-action@v1.2.4
+        with:
+          host: ${{ secrets.GCP_HOST }}
+          username: ${{ secrets.GCP_USERNAME }}
+          key: ${{ secrets.GCP_SSH_KEY }}
+          script: |
+            set -e
+            REL="$HOME/gligetta.dev-release"
+            cd "$REL"
+            rm -rf new && mkdir new && tar xzf release.tgz -C new
 
-  deploy:
-    needs: test
-    runs-on: ubuntu-latest
+            cd /var/www/gligetta.dev
+            sudo chown -R "$USER" .
+            git fetch -q origin master
+            git reset -q --hard "${{ github.sha }}"
+            if [ -f .env.production ]; then cp .env.production .env; fi
 
-    steps:
-    - name: Deploy via SSH
-      uses: appleboy/ssh-action@v1.2.4
-      with:
-        host: ${{ secrets.GCP_HOST }}
-        username: ${{ secrets.GCP_USERNAME }}
-        key: ${{ secrets.GCP_SSH_KEY }}
-        port: 22
-        command_timeout: 30m
-        script: |
-          set -e
-          cd /var/www/gligetta.dev
+            # Node dalla versione in .nvmrc
+            . "$HOME/.nvm/nvm.sh"
+            nvm install
+            NODE_BIN="$(dirname "$(command -v node)")"
+            [ -x "$NODE_BIN/pm2" ] || npm install -g pm2@7
 
-          # Allinea la VM al codice di GitHub
-          sudo chown -R "$USER" .
-          git fetch origin master
-          git reset --hard origin/master
-          if [ -f .env.production ]; then cp .env.production .env; fi
+            # Scambio dei file; la versione precedente resta in "old"
+            rm -rf "$REL/old" && mkdir "$REL/old"
+            for d in dist public node_modules; do
+              if [ -e "$d" ]; then mv "$d" "$REL/old/"; fi
+              mv "$REL/new/$d" "$d"
+            done
 
-          # Node dalla versione in .nvmrc
-          . "$HOME/.nvm/nvm.sh"
-          nvm install
-          command -v yarn >/dev/null && command -v pm2 >/dev/null || npm install -g yarn@1 pm2@7
-          node -v
+            # L'interprete è esplicito: "pm2 restart" terrebbe la vecchia versione di Node
+            "$NODE_BIN/pm2" delete gligetta.dev || true
+            "$NODE_BIN/pm2" start dist/main.js --name gligetta.dev --interpreter "$NODE_BIN/node"
+            "$NODE_BIN/pm2" save
 
-          yarn install --frozen-lockfile --production=false
-          yarn build
-
-          # I PDF nascono da un server temporaneo: se falliscono, il sito in linea non viene riavviato
-          yarn generate:pdf
-          for LANG_CODE in it en; do
-            [ "$(stat -c%s "public/CV_Ligetta_$LANG_CODE.pdf")" -gt 10000 ]
-          done
-
-          # L'interprete è esplicito: "pm2 restart" terrebbe la vecchia versione di Node
-          pm2 delete gligetta.dev || true
-          pm2 start dist/main.js --name gligetta.dev --interpreter "$(command -v node)"
-          pm2 save
-
-          for i in $(seq 1 30); do
-            curl -fs -o /dev/null http://127.0.0.1:3000/ && { echo "gligetta.dev online"; exit 0; }
-            sleep 2
-          done
-          pm2 logs gligetta.dev --nostream --lines 50
-          exit 1
+            for i in $(seq 1 30); do
+              if curl -fs -o /dev/null http://127.0.0.1:3000/; then
+                echo "gligetta.dev online con Node $(node -v)"
+                rm -rf "$REL/new" "$REL/release.tgz"
+                exit 0
+              fi
+              sleep 2
+            done
+            "$NODE_BIN/pm2" logs gligetta.dev --nostream --lines 50
+            exit 1
