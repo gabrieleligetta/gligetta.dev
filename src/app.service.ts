@@ -1,21 +1,20 @@
 import { Injectable } from '@nestjs/common';
 import * as fs from 'fs';
 import { I18nContext } from 'nestjs-i18n';
-import * as puppeteer from 'puppeteer';
+import puppeteer, { type LaunchOptions } from 'puppeteer-core';
 import * as path from 'path';
 
 @Injectable()
 export class AppService {
   currentLanguage = 'it';
 
-  private resolvePuppeteerLaunchOptions(): Parameters<
-    typeof puppeteer.launch
-  >[0] {
-    const configuredPath =
-      process.env.PUPPETEER_EXECUTABLE_PATH || '/usr/bin/google-chrome-stable';
+  // Usa il Chrome di sistema; PUPPETEER_EXECUTABLE_PATH lo sostituisce.
+  private resolvePuppeteerLaunchOptions(): LaunchOptions {
+    const executablePath = process.env.PUPPETEER_EXECUTABLE_PATH;
 
-    const launchOptions: Parameters<typeof puppeteer.launch>[0] = {
+    return {
       headless: true,
+      ...(executablePath ? { executablePath } : { channel: 'chrome' }),
       args: [
         '--no-sandbox',
         '--disable-setuid-sandbox',
@@ -25,15 +24,9 @@ export class AppService {
         '--no-zygote',
       ],
     };
-
-    if (configuredPath && fs.existsSync(configuredPath)) {
-      launchOptions.executablePath = configuredPath;
-    }
-
-    return launchOptions;
   }
 
-  private async writePdfCopies(fileName: string, pdfBuffer: Buffer) {
+  private async writePdfCopies(fileName: string, pdfBuffer: Uint8Array) {
     const outputPaths = [
       path.join(process.cwd(), 'public', fileName),
       path.join(process.cwd(), 'public', 'pdfs', fileName),
@@ -554,6 +547,17 @@ export class AppService {
             <h2 class="section-title slateg blackmarkers hacker-text text-center text-md-start"><span>${i18n.t(this.currentLanguage + '.work_experiences')}</span></h2>
             
             <div class="job-card">
+                <h3><span class="hacker-text">${i18n.t(this.currentLanguage + '.hnrg.experience')}</span></h3>
+                <span class="job-meta">${i18n.t(this.currentLanguage + '.hnrg.dates')}</span>
+                <ul class="notomia-ul greenmarkers">
+                    <li><p>${i18n.t(this.currentLanguage + '.hnrg.skills.one')}</p></li>
+                    <li><p>${i18n.t(this.currentLanguage + '.hnrg.skills.two')}</p></li>
+                    <li><p>${i18n.t(this.currentLanguage + '.hnrg.skills.three')}</p></li>
+                    <li><p>${i18n.t(this.currentLanguage + '.hnrg.skills.four')}</p></li>
+                </ul>
+            </div>
+
+            <div class="job-card">
                 <h3><span class="hacker-text">${i18n.t(this.currentLanguage + '.notomia.experience')}</span></h3>
                 <span class="job-meta">${i18n.t(this.currentLanguage + '.notomia.dates')}</span>
                 <ul class="notomia-ul greenmarkers">
@@ -586,6 +590,17 @@ export class AppService {
             <h2 class="section-title slateg blackmarkers mt-5 hacker-text text-center text-md-start"><span>${i18n.t(this.currentLanguage + '.work_projects')}</span></h2>
 
             <div class="job-card">
+                <h3><span class="hacker-text">${i18n.t(this.currentLanguage + '.fashion.experience')}</span></h3>
+                <span class="job-meta">${i18n.t(this.currentLanguage + '.fashion.dates')}</span>
+                <ul class="notomia-ul greenmarkers">
+                    <li><p>${i18n.t(this.currentLanguage + '.fashion.skills.one')}</p></li>
+                    <li><p>${i18n.t(this.currentLanguage + '.fashion.skills.two')}</p></li>
+                    <li><p>${i18n.t(this.currentLanguage + '.fashion.skills.three')}</p></li>
+                    <li><p>${i18n.t(this.currentLanguage + '.fashion.skills.four')}</p></li>
+                </ul>
+            </div>
+
+            <div class="job-card">
                 <h3><span class="hacker-text">${i18n.t(this.currentLanguage + '.falken.experience')}</span></h3>
                 <span class="job-meta">${i18n.t(this.currentLanguage + '.falken.dates')}</span>
                 <ul class="notomia-ul greenmarkers">
@@ -602,16 +617,6 @@ export class AppService {
                     <li><p>${i18n.t(this.currentLanguage + '.legalAi.skills.one')}</p></li>
                     <li><p>${i18n.t(this.currentLanguage + '.legalAi.skills.two')}</p></li>
                     <li><p>${i18n.t(this.currentLanguage + '.legalAi.skills.three')}</p></li>
-                </ul>
-            </div>
-
-            <div class="job-card">
-                <h3><span class="hacker-text">${i18n.t(this.currentLanguage + '.zegna.experience')}</span></h3>
-                <span class="job-meta">${i18n.t(this.currentLanguage + '.zegna.dates')}</span>
-                <ul class="notomia-ul greenmarkers">
-                    <li><p>${i18n.t(this.currentLanguage + '.zegna.skills.one')}</p></li>
-                    <li><p>${i18n.t(this.currentLanguage + '.zegna.skills.two')}</p></li>
-                    <li><p>${i18n.t(this.currentLanguage + '.zegna.skills.three')}</p></li>
                 </ul>
             </div>
 
@@ -659,6 +664,11 @@ export class AppService {
             <h2 class="section-title slateg blackmarkers mt-5 hacker-text text-center text-md-start"><span>${i18n.t(this.currentLanguage + '.school_experiences')}</span></h2>
              
             <div class="job-card">
+                <h3><span class="hacker-text">${i18n.t(this.currentLanguage + '.school_0')}</span></h3>
+                <span class="job-meta">${i18n.t(this.currentLanguage + '.school_0_dates')}</span>
+            </div>
+
+            <div class="job-card">
                 <h3><span class="hacker-text">${i18n.t(this.currentLanguage + '.school_1')}</span></h3>
                 <span class="job-meta">${i18n.t(this.currentLanguage + '.school_1_dates')}</span>
             </div>
@@ -690,9 +700,9 @@ export class AppService {
          <h4 class="unselectable hacker-text">${i18n.t(this.currentLanguage + '.contacts')}</h4>
          
          <p class="unselectable"><i class="bi bi-geo-alt-fill"></i><span>${i18n.t(this.currentLanguage + '.address')}</span></p>
-         <p class="unselectable"><i class="bi bi-phone-fill"></i><span>${i18n.t(this.currentLanguage + '.phone')}</span></p>
          <p class="unselectable"><i class="bi bi-envelope-at-fill"></i><a href="mailto:gabligetta@gmail.com" target="_blank">${i18n.t(this.currentLanguage + '.mail')}</a></p>
          <p class="unselectable"><i class="bi bi-github"></i><a href="https://github.com/gabrieleligetta" target="_blank">${i18n.t(this.currentLanguage + '.personal_projects')}</a></p>
+         <p class="unselectable"><i class="bi bi-linkedin"></i><a href="https://www.linkedin.com/in/%E2%80%8E-gabriele-ligetta-114271182/" target="_blank">LinkedIn</a></p>
        </div>
         
         <div class="sidebar-block">
@@ -707,18 +717,21 @@ export class AppService {
            <div class="sidebar-divider"></div> 
            <h4 class="hacker-text">${i18n.t(this.currentLanguage + '.skills_title')}</h4>
            <ul>
-             <li>Node.JS</li>
-             <li>Nest.JS</li>
+             <li>Node.js</li>
              <li>TypeScript</li>
-             <li>Amazon AWS</li>
-             <li>PHP</li>
+             <li>NestJS</li>
+             <li>AdonisJS</li>
+             <li>AWS (Lambda, ECS)</li>
+             <li>PostgreSQL</li>
+             <li>MongoDB, DynamoDB</li>
+             <li>Redis, Bull</li>
+             <li>Kafka, RabbitMQ</li>
              <li>GraphQL</li>
-             <li>SQL/noSQL</li>
-             <li>Laravel</li>
-             <li>Prestashop</li>
-             <li>Magento 2</li>
-             <li>HTML, CSS, Javascript</li>
-             <li>Bootstrap</li>
+             <li>Python, FastAPI</li>
+             <li>LLM, RAG</li>
+             <li>Docker</li>
+             <li>Datadog</li>
+             <li>PHP, Laravel</li>
           </ul>
         </div>
 

@@ -2,23 +2,34 @@
   "contacts": "CONTACTS",
   "address": "Municipio 7, Milan, MI",
   "personal_projects": "Personal Projects",
-  "phone": "+39 3286466662",
   "mail": "gabligetta@gmail.com",
   "prof_profile": "PROFESSIONAL PROFILE",
   "work_projects": "WORK PROJECTS",
   "personal_experiences": "PERSONAL PROJECTS",
   "click_to_image": "click here to show",
-  "prof_profile_content": "Backend developer focused on <b>Node.js</b> and <b>TypeScript</b>, with experience across <b>serverless</b> architectures, microservices, and system integrations. I mainly work on APIs, processing queues, distributed services, and data workflows, with additional experience in <b>AWS</b>, <b>Python</b>, and enterprise integration stacks.",
+  "prof_profile_content": "Backend developer specialised in <b>Node.js</b> and <b>TypeScript</b>, working in web development since 2019. I design and maintain <b>microservices</b>, APIs, and system integrations, from development to release and production log analysis. Experienced with <b>AWS</b>, queues and messaging, personal data protection, and LLM-based <b>AI</b> applications. Currently studying Computer Science (L-31).",
   "skills_title": "SKILLS AND COMPETENCES",
   "work_experiences": "WORK AND PROFESSIONAL EXPERIENCE",
   "school_experiences": "EDUCATION AND TRAINING",
+  "school_0": "Bachelor's Degree in Computer Science for Digital Businesses (L-31), Artificial Intelligence track - Pegaso Online University",
+  "school_0_dates": "2026 - in progress, expected completion 2028",
   "school_1": "IFTS Developer Java, Android & Web Development: Java, Web and Android Programming Angelo Rizzoli Institute",
   "school_1_dates": "05/2019",
   "school_2": "High School Diploma in Science: Scientific Quinto Ennio High School",
   "school_2_dates": "Gallipoli, 09/2012",
+  "hnrg": {
+    "experience": "<b>Backend Developer</b> HNRG - Milan, MI",
+    "dates": "08/2026 - present",
+    "skills": {
+      "one": "Continuing the work started at Notomia, following its merger into HNRG.",
+      "two": "Development and maintenance of the AdonisJS (Node.js, TypeScript) microservices behind the app used by store associates of an international fashion client.",
+      "three": "Releases, DevOps activities, production log analysis with Datadog, and troubleshooting.",
+      "four": "Application security work: access controls, service-to-service authentication, and vulnerable dependency upgrades."
+    }
+  },
   "notomia": {
     "experience": "<b>Backend Developer</b> Notomia - Milan, MI",
-    "dates": "01/2022 - present",
+    "dates": "01/2022 - 07/2026",
     "skills": {
       "one": "Development and maintenance of Node.js and TypeScript backends for serverless projects and microservice architectures.",
       "two": "Design of APIs and application integrations with AWS Lambda, GraphQL, and NestJS services.",
@@ -67,13 +78,23 @@
       "four": "Structured management of lore, NPCs, locations, timeline, and events with recovery, reconciliation, and historical reprocessing tools."
     }
   },
+  "fashion": {
+    "experience": "<b>Fashion industry</b> CRM and clienteling integrations",
+    "dates": "2026 - present",
+    "skills": {
+      "one": "Development on AdonisJS microservices for authentication, CRM, and product data, for an international client.",
+      "two": "Features for appointments, token management, customer reallocation, CRM notes, and consents.",
+      "three": "Personal data protection: consent-based redaction in logs and compliance with China's privacy law (PIPL).",
+      "four": "Reliability and performance: structured, request-correlated logging, transactional retries, and query and index optimisation."
+    }
+  },
   "falken": {
     "experience": "<b>Falken</b> backend platform",
-    "dates": "2025 - present",
+    "dates": "2025 - 2026",
     "skills": {
-      "one": "NestJS backend development for an operational platform with authentication, approval workflows, dashboards, and export features.",
+      "one": "Lead developer of the NestJS backend for an operational platform with authentication, role-based permissions, approval workflows, dashboards, and exports.",
       "two": "Integration of asynchronous processes and external services with PostgreSQL, RabbitMQ, cloud storage, email notifications, and e-signature services.",
-      "three": "Implementation of APIs and services for affiliates, requests, contracts, teams, sales, and reporting."
+      "three": "APIs for affiliates, requests, contracts, teams, sales, and reporting, with end-to-end tests on the main flows."
     }
   },
   "legalAi": {
@@ -83,15 +104,6 @@
       "one": "Development of an AI platform for querying legal documents starting from PDFs.",
       "two": "Use of FastAPI, Qdrant, and LLMs for preprocessing, relevant-page selection, retrieval, and answer generation.",
       "three": "Management of the document flow from upload through legal-reference extraction in the final answer."
-    }
-  },
-  "zegna": {
-    "experience": "<b>Zegna</b> CRM and clienteling integrations",
-    "dates": "2024 - present",
-    "skills": {
-      "one": "Backend development on AdonisJS microservices for authentication, API gateway orchestration, and CRM/product integrations.",
-      "two": "Implementation of features for appointments, token management, customer reallocation, CRM notes, and new customer fields.",
-      "three": "Work on compliance and reliability: PII redaction in logs, multi-timezone support, transactional retries, and token index optimization."
     }
   },
   "tradingBot": {

@@ -6,12 +6,23 @@ on:
       - master
 
 jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with: { node-version-file: .nvmrc, cache: yarn }
+      - run: yarn install --frozen-lockfile
+      - run: yarn lint
+      - run: yarn test
+
   deploy:
+    needs: test
     runs-on: ubuntu-latest
 
     steps:
     - name: Deploy via SSH
-      uses: appleboy/ssh-action@v1.0.3
+      uses: appleboy/ssh-action@v1.2.4
       with:
         host: ${{ secrets.GCP_HOST }}
         username: ${{ secrets.GCP_USERNAME }}
@@ -19,107 +30,38 @@ jobs:
         port: 22
         command_timeout: 30m
         script: |
-          echo "🚀 Inizio Deploy su Branch Master..."
-          
-          # --- 1. SETUP INIZIALE ---
+          set -e
           cd /var/www/gligetta.dev
 
-          # Reset Totale (Allinea la VM al codice di GitHub)
-          sudo git fetch --all
-          sudo git reset --hard origin/master
+          # Allinea la VM al codice di GitHub
+          sudo chown -R "$USER" .
+          git fetch origin master
+          git reset --hard origin/master
+          if [ -f .env.production ]; then cp .env.production .env; fi
 
-          # Ripristino Segreti
-          if [ -f .env.production ]; then
-            echo "🔒 Ripristino .env da .env.production..."
-            sudo cp .env.production .env
-          fi
+          # Node dalla versione in .nvmrc
+          . "$HOME/.nvm/nvm.sh"
+          nvm install
+          command -v yarn >/dev/null && command -v pm2 >/dev/null || npm install -g yarn@1 pm2@7
+          node -v
 
-          # --- 2. INSTALLAZIONE E BUILD ---
-          echo "📦 Installing Dependencies..."
-          # Manteniamo --production=false per avere la CLI di NestJS
-          sudo yarn install --frozen-lockfile --production=false
+          yarn install --frozen-lockfile --production=false
+          yarn build
 
-          echo "🔨 Building..."
-          # Manteniamo l'aumento di memoria per la build (ottimo per VM)
-          export NODE_OPTIONS="--max-old-space-size=4096"
-          sudo yarn build
-
-          # --- 3. FIX PERMESSI (CRUCIALE PER I PDF) ---
-          # IMPORTANTE: Usiamo $USER (il tuo utente ssh) invece di www-data
-          # Perché PM2 gira col tuo utente, se metti www-data non riuscirà a scrivere nella cartella pdfs!
-          echo "🔧 Fix Permessi..."
-          sudo chown -R $USER:$USER /var/www/gligetta.dev
-          
-          # Assicuriamoci che la cartella pdfs esista e sia scrivibile
-          mkdir -p /var/www/gligetta.dev/public/pdfs
-          chmod -R 755 /var/www/gligetta.dev/public
-
-          # --- 4. RESTART SERVER ---
-          echo "🔄 Restarting PM2..."
-          pm2 restart all
-
-          # --- 5. GENERAZIONE PDF (LOOP UNIFICATO) ---
-          echo "🧹 Pulizia vecchi PDF per garantire rigenerazione..."
-          rm -f /var/www/gligetta.dev/public/pdfs/CV_Ligetta_*.pdf
-
-          echo "⏳ Inizio Ciclo Continuo: Trigger + Verifica..."
-          
-          # Rilevamento Porta dinamico dal file .env
-          PORT=3000
-          if [ -f .env ]; then
-             ENV_PORT=$(grep "^PORT=" .env | cut -d '=' -f2)
-             if [ ! -z "$ENV_PORT" ]; then PORT=$ENV_PORT; fi
-          fi
-          echo "🎯 Target Porta: $PORT"
-
-          # Impostiamo un limite alto (es. 30 tentativi x 10s = ~5 minuti di tentativi attivi)
-          MAX_LOOPS=30
-          LOOP=1
-          SUCCESS=false
-
-          while [ $LOOP -le $MAX_LOOPS ]; do
-            echo "🔄 [Tentativo $LOOP/$MAX_LOOPS] Richiesta a 127.0.0.1:$PORT..."
-            
-            # 1. TRIGGER
-            # Proviamo a generare. Ignoriamo l'errore di curl qui (|| true),
-            # perché il vero test è se i file vengono creati.
-            curl -f -s --connect-timeout 5 --max-time 120 http://127.0.0.1:$PORT/internal/generate-pdf > /dev/null || true
-            
-            # 2. VERIFICA
-            FILES_OK=true
-            PDF_DIR="/var/www/gligetta.dev/public/pdfs"
-            MIN_SIZE=10000
-            
-            for LANG in it en; do
-                FILE="$PDF_DIR/CV_Ligetta_$LANG.pdf"
-                if [ ! -f "$FILE" ]; then
-                   echo "   ❌ Mancante: $FILE"
-                   FILES_OK=false
-                else
-                   SIZE=$(stat -c%s "$FILE")
-                   if [ "$SIZE" -lt "$MIN_SIZE" ]; then
-                      echo "   ⚠️  Corrotto ($SIZE bytes): $FILE"
-                      FILES_OK=false
-                   else
-                      echo "   ✅ OK: $FILE ($SIZE bytes)"
-                   fi
-                fi
-            done
-
-            if [ "$FILES_OK" = true ]; then
-               echo "🎉 Successo! Tutti i PDF sono pronti e validi."
-               SUCCESS=true
-               break
-            fi
-
-            echo "⚠️  Verifica fallita. Attendo 10s e riprovo..."
-            sleep 10
-            LOOP=$((LOOP+1))
+          # I PDF nascono da un server temporaneo: se falliscono, il sito in linea non viene riavviato
+          yarn generate:pdf
+          for LANG_CODE in it en; do
+            [ "$(stat -c%s "public/CV_Ligetta_$LANG_CODE.pdf")" -gt 10000 ]
           done
 
-          if [ "$SUCCESS" = false ]; then
-             echo "🔥 ERRORE CRITICO: Impossibile generare i PDF dopo $MAX_LOOPS tentativi."
-             exit 1
-          fi
-          
-          echo "🎉 Deploy Completato con Successo!"
+          # L'interprete è esplicito: "pm2 restart" terrebbe la vecchia versione di Node
+          pm2 delete gligetta.dev || true
+          pm2 start dist/main.js --name gligetta.dev --interpreter "$(command -v node)"
+          pm2 save
+
+          for i in $(seq 1 30); do
+            curl -fs -o /dev/null http://127.0.0.1:3000/ && { echo "gligetta.dev online"; exit 0; }
+            sleep 2
+          done
+          pm2 logs gligetta.dev --nostream --lines 50
+          exit 1
